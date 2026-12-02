@@ -99,6 +99,12 @@ Na seção de ambiente da aplicação, configure `DJANGO_SECRET_KEY`, `DJANGO_AL
 
 Monte volumes persistentes em `/app/media` e `/app/private_media` para preservar fotos, assinaturas e comprovantes nos próximos deploys. A imagem coleta os arquivos estáticos durante o build. No início do contêiner, o Django aplica as migrações e o Gunicorn inicia o serviço na porta `8000`.
 
+O Django permite oito envios de login por nome de usuário em dez minutos, somando o formulário comum e o administrativo. Depois disso, responde com HTTP 429 e o tempo restante. O limite funciona sem depender dos cabeçalhos de IP do proxy.
+
+Para limitar também antes do Django, verifique os middlewares associados ao domínio do aplicativo no EasyPanel. Quando houver uma configuração Traefik por rota, aplique um middleware `rateLimit` por IP aos POSTs de `/contas/login/` e `/admin/login/`. Um ponto de partida é `average: 30`, `period: 1m` e `burst: 15`. Se houver outro proxy à frente do Traefik, revise a origem do IP antes de ativar a regra.
+
+O contêiner inicia o HSTS com `max-age=300` para respostas HTTPS do aplicativo. Depois de validar o certificado, o redirecionamento HTTPS e o login, aumente `DJANGO_HSTS_SECONDS` no ambiente primeiro para `86400` e depois para `2592000`. O cabeçalho fica restrito ao domínio da resposta e dispensa preload.
+
 ## Carteirinha com QR Code
 
 Na lista de membros, clique em **Carteirinha** e depois em **Imprimir / Salvar PDF**, com escala de 100%. O QR Code contém um endereço assinado que consulta o cadastro atual sem exigir login. A consulta pública mostra o primeiro nome, as iniciais dos demais nomes e a situação da carteirinha. A matrícula e o nome completo ficam no documento emitido. Cadastros inativos são sinalizados. Cadastros excluídos deixam de ser reconhecidos.

@@ -2,15 +2,37 @@ from datetime import date
 from tempfile import TemporaryDirectory
 from unittest.mock import patch
 
-from django.test import TestCase
+from django.test import TestCase, override_settings
+from django.utils import timezone
 from django.contrib.auth import get_user_model
 from django.contrib.auth.models import Group, Permission
 from django.core.files.uploadedfile import SimpleUploadedFile
 from decimal import Decimal
-from .models import CategoriaFinanceira, ExportacaoRegistrada, FechamentoFinanceiro, HistoricoFinanceiro, Membro, Lancamento, Fornecedor, Lideranca
+from .models import CategoriaFinanceira, ExportacaoRegistrada, FechamentoFinanceiro, HistoricoFinanceiro, JanelaDeLogin, Membro, Lancamento, Fornecedor, Lideranca
 
 
 class GestaoTests(TestCase):
+    def test_limite_de_login_compartilhado_com_o_admin(self):
+        dados = {'username': self.user.username, 'password': 'senha incorreta'}
+        for _ in range(8):
+            self.assertEqual(self.client.post('/contas/login/', dados).status_code, 200)
+        resposta = self.client.post('/admin/login/', {**dados, 'username': self.user.username.upper()})
+        self.assertEqual(resposta.status_code, 429)
+        self.assertGreater(int(resposta['Retry-After']), 0)
+        self.assertIn('no-store', resposta['Cache-Control'])
+        self.assertEqual(self.client.post('/contas/login/', {**dados, 'username': 'outra-conta'}).status_code, 200)
+        JanelaDeLogin.objects.update(expira_em=timezone.now())
+        self.assertRedirects(
+            self.client.post('/contas/login/', {**dados, 'password': 'test-password'}), '/painel/',
+        )
+
+    @override_settings(SECURE_HSTS_SECONDS=300, SECURE_PROXY_SSL_HEADER=('HTTP_X_FORWARDED_PROTO', 'https'))
+    def test_hsts_e_enviado_apenas_em_https(self):
+        http = self.client.get('/contas/login/')
+        https = self.client.get('/contas/login/', HTTP_X_FORWARDED_PROTO='https')
+        self.assertNotIn('Strict-Transport-Security', http)
+        self.assertEqual(https['Strict-Transport-Security'], 'max-age=300')
+
     def test_exportacao_registra_autor_tipo_e_quantidade_sem_termo_de_busca(self):
         Membro.objects.create(nome='Membro de teste', email='privado@example.com')
         self.client.force_login(self.user)

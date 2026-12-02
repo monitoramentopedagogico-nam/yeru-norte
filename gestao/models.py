@@ -145,6 +145,12 @@ class HistoricoFinanceiro(models.Model):
         ordering = ['-data', '-pk']
 
 
+class JanelaDeLogin(models.Model):
+    chave = models.CharField(max_length=64, primary_key=True)
+    expira_em = models.DateTimeField(db_index=True)
+    tentativas = models.PositiveSmallIntegerField(default=0)
+
+
 class ExportacaoRegistrada(models.Model):
     class Tipo(models.TextChoices):
         MEMBROS = 'membros', 'Membros · CSV'
