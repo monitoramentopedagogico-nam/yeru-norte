@@ -42,10 +42,10 @@
     </div>
     {% endif %}
 
-    {% if kind == 'membro' and field.name == 'foto' %}
-    <fieldset class="camera-box">
-      <legend><svg class="icon" aria-hidden="true"><use href="#i-camera"></use></svg> Fotografar membro</legend>
-      <p class="camera-help">Use a câmera do dispositivo ou envie uma imagem JPG, PNG ou WebP de até 5 MB.</p>
+    {% if kind == 'membro' and field.name == 'foto' or kind == 'lancamento' and field.name == 'comprovante' %}
+    <fieldset class="camera-box" data-camera-input="{{ field.id_for_label }}" data-camera-alvo="{{ field.name }}">
+      <legend><svg class="icon" aria-hidden="true"><use href="#i-camera"></use></svg> {% if field.name == 'comprovante' %}Fotografar comprovante{% else %}Fotografar membro{% endif %}</legend>
+      <p class="camera-help">{% if field.name == 'comprovante' %}Enquadre o documento inteiro e confira se os dados estão legíveis antes de salvar.{% else %}Use a câmera do dispositivo ou envie uma imagem JPG, PNG ou WebP de até 5 MB.{% endif %}</p>
 
       <div class="camera-actions">
         <button type="button" id="camera-start" class="button">
@@ -64,11 +64,11 @@
       <p id="camera-status" role="status" aria-live="polite"></p>
       <p id="camera-fallback" hidden>
         Use a câmera do celular ou escolha uma imagem:
-        <input id="camera-native" type="file" accept="image/*" capture="user" aria-label="Fotografar com celular">
+        <input id="camera-native" type="file" {% if field.name == 'comprovante' %}accept="image/jpeg,image/png" capture="environment"{% else %}accept="image/*" capture="user"{% endif %} aria-label="Fotografar com celular">
       </p>
       <small>A foto será gravada quando você clicar em “Salvar registro”.</small>
     </fieldset>
-    <script src="{% static 'camera.js' %}" defer></script>
+    <script src="{% static 'camera.js' %}?v=comprovante" defer></script>
     {% endif %}
     {% endfor %}
 

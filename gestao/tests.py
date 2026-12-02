@@ -56,6 +56,11 @@ class GestaoTests(TestCase):
         storage = Lancamento._meta.get_field('comprovante').storage
         with TemporaryDirectory() as pasta, patch.object(storage, 'location', pasta):
             self.client.force_login(self.user)
+            formulario = self.client.get('/lancamento/novo/')
+            self.assertContains(formulario, 'Fotografar comprovante')
+            self.assertContains(formulario, 'data-camera-input="id_comprovante"')
+            self.assertContains(formulario, 'capture="environment"')
+            self.assertContains(self.client.get('/membro/novo/'), 'capture="user"')
             arquivo = b'%PDF-1.4\nDocumento ficticio'
             dados['comprovante'] = SimpleUploadedFile('comprovante.pdf', arquivo)
             self.assertRedirects(self.client.post('/lancamento/novo/', dados), '/financeiro/')
