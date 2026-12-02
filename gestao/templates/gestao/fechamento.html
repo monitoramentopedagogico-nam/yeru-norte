@@ -1,0 +1,119 @@
+{% extends 'gestao/base.html' %}
+
+{% block subtitle %}Confira os lançamentos e acompanhe a aprovação do mês.{% endblock %}
+
+{% block action %}
+<a class="button" href="{% url 'relatorio_financeiro_pdf' %}?mes={{ mes }}">Baixar DRE em PDF</a>
+{% endblock %}
+
+{% block content %}
+<div class="stack">
+  <section class="panel">
+    <div class="panel-head">
+      <div>
+        <h2>{{ referencia|date:'F Y'|capfirst }}</h2>
+        <p><span class="badge">{{ situacao_rotulo }}</span></p>
+      </div>
+    </div>
+    <form class="filters" method="get">
+      <label for="mes-fechamento">Mês de referência</label>
+      <input id="mes-fechamento" type="month" name="mes" value="{{ mes }}" required>
+      <button class="button" type="submit">Consultar</button>
+    </form>
+  </section>
+
+  <div class="stats">
+    <article class="stat"><small>Receitas</small><strong>R$ {{ receitas|floatformat:2 }}</strong></article>
+    <article class="stat"><small>Despesas</small><strong>R$ {{ despesas|floatformat:2 }}</strong></article>
+    <article class="stat featured"><small>Resultado</small><strong>R$ {{ saldo|floatformat:2 }}</strong></article>
+  </div>
+
+  {% if situacao == 'aberto' and acesso.financeiro %}
+  <section class="panel form-panel">
+    <form method="post" action="?mes={{ mes }}">
+      {% csrf_token %}
+      <div class="form-field">
+        <label><input type="checkbox" name="conciliado" required> Conferi os lançamentos com o caixa e o extrato bancário.</label>
+      </div>
+      <button class="primary button" type="submit" name="acao" value="enviar">Enviar para revisão</button>
+    </form>
+  </section>
+  {% elif situacao == 'revisao' and acesso.aprovar_fechamento %}
+  <section class="panel form-panel">
+    <form method="post" action="?mes={{ mes }}">
+      {% csrf_token %}
+      <button class="primary button" type="submit" name="acao" value="aprovar">Aprovar e fechar mês</button>
+      <div class="form-field">
+        <label for="motivo-devolucao">Motivo para devolver</label>
+        <textarea id="motivo-devolucao" name="justificativa" maxlength="500" rows="2"></textarea>
+      </div>
+      <button class="button" type="submit" name="acao" value="devolver">Devolver para ajustes</button>
+    </form>
+  </section>
+  {% elif situacao == 'fechado' and acesso.aprovar_fechamento %}
+  <section class="panel form-panel">
+    <form method="post" action="?mes={{ mes }}">
+      {% csrf_token %}
+      <div class="form-field">
+        <label for="motivo-reabertura">Motivo para reabrir</label>
+        <textarea id="motivo-reabertura" name="justificativa" maxlength="500" rows="2" required></textarea>
+      </div>
+      <button class="button" type="submit" name="acao" value="reabrir">Reabrir mês</button>
+    </form>
+  </section>
+  {% endif %}
+
+  <section class="panel">
+    <div class="panel-head"><h2>Lançamentos do mês</h2></div>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>Data</th><th>Descrição</th><th>Tipo</th><th>Valor</th><th>Comprovante</th></tr></thead>
+        <tbody>
+          {% for item in page_obj %}
+          <tr>
+            <td>{{ item.data|date:'d/m/Y' }}</td>
+            <td>{{ item.descricao }}<br><small>{{ item.categoria }}</small></td>
+            <td>{{ item.tipo }}</td>
+            <td>R$ {{ item.valor|floatformat:2 }}</td>
+            <td>{% if item.comprovante %}<a href="{% url 'comprovante_lancamento' item.pk %}">Baixar</a>{% else %}—{% endif %}</td>
+          </tr>
+          {% empty %}
+          <tr><td colspan="5" class="empty">Nenhum lançamento neste mês.</td></tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+    {% include 'gestao/_pagination.html' %}
+  </section>
+
+  <section class="panel">
+    <div class="panel-head"><h2>Histórico financeiro</h2></div>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>Data</th><th>Responsável</th><th>Ação</th><th>Detalhes</th></tr></thead>
+        <tbody>
+          {% for evento in historico %}
+          <tr>
+            <td>{{ evento.data|date:'d/m/Y H:i' }}</td>
+            <td>{{ evento.usuario.get_username|default:'Conta removida' }}</td>
+            <td>{{ evento.acao }}{% if evento.lancamento_id %} · nº {{ evento.lancamento_id }}{% endif %}</td>
+            <td>
+              {% if evento.justificativa %}{{ evento.justificativa }}{% endif %}
+              {% if evento.lancamento_id %}
+              <details>
+                <summary>Ver valores registrados</summary>
+                {% if evento.antes %}<p>Antes: {{ evento.antes.descricao }} · {{ evento.antes.data }} · {{ evento.antes.categoria }} · R$ {{ evento.antes.valor }}</p>{% endif %}
+                {% if evento.depois %}<p>Depois: {{ evento.depois.descricao }} · {{ evento.depois.data }} · {{ evento.depois.categoria }} · R$ {{ evento.depois.valor }}</p>{% endif %}
+              </details>
+              {% endif %}
+            </td>
+          </tr>
+          {% empty %}
+          <tr><td colspan="4" class="empty">Nenhuma alteração registrada neste mês.</td></tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </section>
+</div>
+{% endblock %}

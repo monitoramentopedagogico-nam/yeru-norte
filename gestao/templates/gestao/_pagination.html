@@ -1,0 +1,11 @@
+{% if page_obj.paginator.num_pages > 1 %}
+<div class="pagination-controls">
+  {% if page_obj.has_previous %}
+  <a class="button" href="{% querystring page=page_obj.previous_page_number %}" rel="prev">Anterior</a>
+  {% endif %}
+  <span class="pagination-info">Página {{ page_obj.number }} de {{ page_obj.paginator.num_pages }}</span>
+  {% if page_obj.has_next %}
+  <a class="button" href="{% querystring page=page_obj.next_page_number %}" rel="next">Próxima</a>
+  {% endif %}
+</div>
+{% endif %}

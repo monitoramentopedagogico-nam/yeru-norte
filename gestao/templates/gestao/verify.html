@@ -1,0 +1,221 @@
+{% load static %}<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex,nofollow">
+  <meta name="theme-color" content="#292929">
+  <title>Verificação · Igreja Yerushalaim</title>
+  <style>
+    :root {
+      --brand-900: #292929;
+      --brand-800: #39342d;
+      --brand-700: #51422e;
+      --brand-600: #715631;
+      --brand-100: #f1e8d8;
+      --brand-50: #faf5eb;
+      --gold-500: #b2976a;
+      --ink: #292521;
+      --muted: #655b4f;
+      --muted-2: #75695a;
+      --line: #e7ded1;
+      --danger: #b2433d;
+      --danger-bg: #fdf1f0;
+      --warning: #98651b;
+      --warning-bg: #fdf6e6;
+    }
+    * { box-sizing: border-box; }
+    body {
+      min-height: 100vh;
+      margin: 0;
+      display: grid;
+      place-items: center;
+      padding: 24px;
+      background:
+        radial-gradient(circle at 80% 0, #ede3d0 0, transparent 40%),
+        #f5f2ed;
+      color: var(--ink);
+      font: 14px/1.55 'DM Sans', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', sans-serif;
+    }
+    .verify {
+      width: 100%;
+      max-width: 470px;
+      overflow: hidden;
+      border: 1px solid var(--line);
+      border-radius: 20px;
+      background: #fff;
+      box-shadow: 0 24px 60px rgba(41, 41, 41, 0.12);
+    }
+    .verify-brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 18px 24px;
+      border-bottom: 1px solid var(--line);
+      background: #fcfaf6;
+    }
+    .mark {
+      width: 38px;
+      height: 38px;
+      flex: none;
+      display: grid;
+      place-items: center;
+      border-radius: 12px;
+      background: var(--brand-900);
+      color: var(--gold-500);
+      font: 700 22px/1 Georgia, 'Times New Roman', serif;
+    }
+    .brand-name {
+      font: 800 12px/1.2 'Manrope', sans-serif;
+      letter-spacing: 1.2px;
+      text-transform: uppercase;
+    }
+    .brand-name small {
+      display: block;
+      margin-top: 3px;
+      color: var(--muted-2);
+      font: 600 8px/1.4 'DM Sans', sans-serif;
+      letter-spacing: 1.6px;
+    }
+    .verify-body { padding: 28px 24px 24px; }
+    .status-icon {
+      width: 52px;
+      height: 52px;
+      display: grid;
+      place-items: center;
+      margin-bottom: 18px;
+      border-radius: 16px;
+      background: var(--brand-50);
+      color: var(--brand-600);
+    }
+    .status-icon.inactive {
+      background: var(--warning-bg);
+      color: var(--warning);
+    }
+    .status-icon.invalid {
+      background: var(--danger-bg);
+      color: var(--danger);
+    }
+    .status-icon svg {
+      width: 25px;
+      height: 25px;
+      fill: none;
+      stroke: currentColor;
+      stroke-width: 1.9;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+    }
+    h1 {
+      margin: 0 0 10px;
+      font: 800 25px/1.2 'Manrope', sans-serif;
+      letter-spacing: -0.5px;
+    }
+    .status {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      margin-bottom: 18px;
+      padding: 6px 11px;
+      border-radius: 999px;
+      background: var(--brand-100);
+      color: var(--brand-700);
+      font-size: 11px;
+      font-weight: 700;
+    }
+    .status::before {
+      content: '';
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: currentColor;
+    }
+    .status.inactive {
+      background: var(--warning-bg);
+      color: var(--warning);
+    }
+    .member-card {
+      margin-top: 4px;
+      padding: 16px;
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      background: #fcfaf6;
+    }
+    .member-card small {
+      display: block;
+      margin-bottom: 5px;
+      color: var(--muted-2);
+      font-size: 8.5px;
+      font-weight: 700;
+      letter-spacing: 1.2px;
+      text-transform: uppercase;
+    }
+    .member-card strong {
+      display: block;
+      color: var(--ink);
+      font: 700 18px/1.3 'Manrope', sans-serif;
+      overflow-wrap: anywhere;
+    }
+    .message {
+      margin: 0 0 18px;
+      color: var(--muted);
+      font-size: 13px;
+      line-height: 1.65;
+    }
+    .hint {
+      margin-top: 18px;
+      color: var(--muted-2);
+      font-size: 10.5px;
+      text-align: center;
+    }
+    .verify-footer {
+      padding: 14px 24px;
+      border-top: 1px solid var(--line);
+      background: #fcfaf6;
+      color: var(--muted-2);
+      font-size: 9.5px;
+      text-align: center;
+    }
+  </style>
+</head>
+<body>
+  <main class="verify">
+    <div class="verify-brand">
+      <span class="mark" aria-hidden="true">Y</span>
+      <div class="brand-name">Igreja Yerushalaim<small>Verificação de carteirinha</small></div>
+    </div>
+
+    <div class="verify-body">
+      {% if cartao %}
+        {% if cartao.situacao == 'Ativo' %}
+        <div class="status-icon" aria-hidden="true">
+          <svg viewBox="0 0 24 24"><path d="M21.8 10A10 10 0 1 1 17 3.34"/><path d="m9 11 3 3L22 4"/></svg>
+        </div>
+        <h1>Carteirinha verificada</h1>
+        <div class="status">Membro ativo</div>
+        {% else %}
+        <div class="status-icon inactive" aria-hidden="true">
+          <svg viewBox="0 0 24 24"><path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3Z"/><path d="M12 9v4"/><path d="M12 17h.01"/></svg>
+        </div>
+        <h1>Carteirinha inativa</h1>
+        <div class="status inactive">Cadastro inativo</div>
+        <p class="message">Este cadastro está inativo. Entre em contato com a secretaria da igreja para mais informações.</p>
+        {% endif %}
+
+        <div class="member-card">
+          <small>Identificação abreviada</small>
+          <strong>{{ cartao.nome_abreviado }}</strong>
+        </div>
+        <p class="hint">Situação consultada diretamente no cadastro da igreja.</p>
+      {% else %}
+        <div class="status-icon invalid" aria-hidden="true">
+          <svg viewBox="0 0 24 24"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>
+        </div>
+        <h1>Carteirinha não reconhecida</h1>
+        <p class="message">O código é inválido ou o cadastro foi excluído. Consulte a secretaria da igreja.</p>
+      {% endif %}
+    </div>
+
+    <div class="verify-footer">Verificação oficial · Igreja Yerushalaim</div>
+  </main>
+</body>
+</html>

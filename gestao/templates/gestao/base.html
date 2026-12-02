@@ -1,0 +1,169 @@
+{% load static %}<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#292929">
+  <title>{% block title %}{{ title|default:"Gestão" }}{% endblock %} · Igreja Yerushalaim</title>
+  <link rel="stylesheet" href="{% static 'gestao/app.css' %}?v=datas-membro">
+  {% block extra_head %}{% endblock %}
+</head>
+<body>
+  <a class="skip-link" href="#conteudo">Pular para o conteúdo</a>
+  {% include 'gestao/_icons.html' %}
+
+  <div class="app">
+    <aside class="sidebar" id="sidebar" aria-label="Navegação principal">
+      <a class="brand" href="{% url 'dashboard' %}">
+        <img class="brand-logo" src="{% static 'gestao/logo-recibo.jpg' %}" alt="" width="44" height="44">
+        <span class="brand-text">Yerushalaim<small>Igreja · Gestão</small></span>
+      </a>
+
+      <div class="nav-label">Espaço da igreja</div>
+      <nav class="nav">
+        {% if acesso.geral %}
+        <a href="{% url 'dashboard' %}" class="{% if page == 'dashboard' %}is-active{% endif %}"{% if page == 'dashboard' %} aria-current="page"{% endif %}>
+          <svg class="icon" aria-hidden="true"><use href="#i-home"></use></svg>
+          <span>Painel</span>
+        </a>
+        {% endif %}
+        {% if acesso.membros %}
+        <a href="{% url 'members' %}" class="{% if page == 'members' %}is-active{% endif %}"{% if page == 'members' %} aria-current="page"{% endif %}>
+          <svg class="icon" aria-hidden="true"><use href="#i-users"></use></svg>
+          <span>Membros</span>
+        </a>
+        {% endif %}
+        {% if acesso.lideranca %}
+        <a href="{% url 'leadership' %}" class="{% if page == 'leadership' %}is-active{% endif %}"{% if page == 'leadership' %} aria-current="page"{% endif %}>
+          <svg class="icon" aria-hidden="true"><use href="#i-user-check"></use></svg>
+          <span>Liderança</span>
+        </a>
+        {% endif %}
+        {% if acesso.financeiro %}
+        <a href="{% url 'finance' %}" class="{% if page == 'finance' %}is-active{% endif %}"{% if page == 'finance' %} aria-current="page"{% endif %}>
+          <svg class="icon" aria-hidden="true"><use href="#i-wallet"></use></svg>
+          <span>Financeiro</span>
+        </a>
+        {% endif %}
+        {% if acesso.membros or acesso.lideranca or acesso.relatorio_financeiro %}
+        <a href="{% url 'reports' %}" class="{% if page == 'reports' %}is-active{% endif %}"{% if page == 'reports' %} aria-current="page"{% endif %}>
+          <svg class="icon" aria-hidden="true"><use href="#i-chart"></use></svg>
+          <span>Relatórios</span>
+        </a>
+        {% endif %}
+        {% if acesso.busca %}
+        <a href="{% url 'search' %}" class="{% if page == 'search' %}is-active{% endif %}"{% if page == 'search' %} aria-current="page"{% endif %}>
+          <svg class="icon" aria-hidden="true"><use href="#i-search"></use></svg>
+          <span>Busca global</span>
+        </a>
+        {% endif %}
+
+        {% if user.is_staff and acesso.geral %}
+        <div class="nav-divider" role="presentation"></div>
+        <a href="{% url 'admin:index' %}">
+          <svg class="icon" aria-hidden="true"><use href="#i-settings"></use></svg>
+          <span>Administração</span>
+        </a>
+        {% endif %}
+      </nav>
+
+      <div class="sidebar-footer">
+        <div class="sidebar-status"><span class="status-dot" aria-hidden="true"></span> Sistema online</div>
+        Organização que acolhe.
+        <small>Cuidado com cada pessoa.</small>
+      </div>
+    </aside>
+
+    <div class="sidebar-backdrop" data-menu-close aria-hidden="true"></div>
+
+    <div class="app-main">
+      <header class="topbar">
+        <div class="topbar-start">
+          <button class="menu-button" type="button" aria-label="Abrir menu" aria-controls="sidebar" aria-expanded="false" data-menu-toggle>
+            <svg class="icon" aria-hidden="true"><use href="#i-menu"></use></svg>
+          </button>
+          <div class="topbar-title">
+            <span class="topbar-eyebrow">Gestão da igreja</span>
+            <strong>{{ title }}</strong>
+          </div>
+        </div>
+
+        {% if acesso.busca %}
+        <form class="topbar-search" method="get" action="{% url 'search' %}" role="search">
+          <svg class="icon" aria-hidden="true"><use href="#i-search"></use></svg>
+          <input type="search" name="q" value="{% if page == 'search' %}{{ q }}{% endif %}" placeholder="Buscar registros" aria-label="Busca global">
+        </form>
+        {% endif %}
+
+        <div class="topbar-actions">
+          {% if user.is_authenticated %}
+          <div class="user-chip">
+            <span class="avatar" aria-hidden="true">{{ user.username|first|upper }}</span>
+            <span class="user-meta">
+              <strong>{{ user.get_full_name|default:user.username }}</strong>
+              <small>{{ acesso.perfil|default:'Equipe administrativa' }}</small>
+            </span>
+          </div>
+          <form method="post" action="{% url 'logout' %}" class="logout-form">
+            {% csrf_token %}
+            <button class="icon-button" type="submit" title="Sair" aria-label="Sair do sistema">
+              <svg class="icon" aria-hidden="true"><use href="#i-logout"></use></svg>
+            </button>
+          </form>
+          {% endif %}
+        </div>
+      </header>
+
+      <main class="content" id="conteudo">
+        <div class="page-heading">
+          <div class="page-heading-copy">
+            <div class="eyebrow">Igreja Yerushalaim</div>
+            <h1>{{ title }}</h1>
+            <p>{% block subtitle %}Pessoas, histórias e uma comunidade de fé.{% endblock %}</p>
+          </div>
+          <div class="page-actions">
+            {% block action %}{% endblock %}
+          </div>
+        </div>
+
+        {% for message in messages %}
+        <div class="alert alert-{{ message.tags|default:'info' }}" role="status">{{ message }}</div>
+        {% endfor %}
+
+        {% block content %}{% endblock %}
+
+        <footer class="footer">
+          <span><strong>Igreja Yerushalaim</strong> · Gestão com propósito</span>
+          <span>Dados armazenados no servidor</span>
+        </footer>
+      </main>
+    </div>
+  </div>
+
+  <script>
+    (function () {
+      const body = document.body;
+      const toggle = document.querySelector('[data-menu-toggle]');
+      const sidebar = document.getElementById('sidebar');
+      const backdrop = document.querySelector('[data-menu-close]');
+      if (!toggle || !sidebar) return;
+
+      function setOpen(open) {
+        body.classList.toggle('menu-open', open);
+        toggle.setAttribute('aria-expanded', String(open));
+      }
+
+      toggle.addEventListener('click', function () {
+        setOpen(!body.classList.contains('menu-open'));
+      });
+      if (backdrop) backdrop.addEventListener('click', function () { setOpen(false); });
+      document.addEventListener('keydown', function (event) {
+        if (event.key === 'Escape') setOpen(false);
+      });
+      sidebar.querySelectorAll('a').forEach(function (link) {
+        link.addEventListener('click', function () { setOpen(false); });
+      });
+    })();
+  </script>
+</body>
+</html>

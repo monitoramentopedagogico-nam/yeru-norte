@@ -1,0 +1,135 @@
+{% extends 'gestao/base.html' %}
+
+{% block subtitle %}
+{% if q %}Resultados para “{{ q }}”.{% else %}Busque registros nas áreas disponíveis para o seu perfil.{% endif %}
+{% endblock %}
+
+{% block content %}
+<section class="panel search-hero">
+  <form class="filters" method="get" action="{% url 'search' %}">
+    <div class="search-field">
+      <svg class="icon" aria-hidden="true"><use href="#i-search"></use></svg>
+      <input type="search" name="q" value="{{ q }}" placeholder="Digite um termo para buscar" aria-label="Buscar registros" autofocus>
+    </div>
+    <button class="primary" type="submit">
+      <svg class="icon" aria-hidden="true"><use href="#i-search"></use></svg>
+      Buscar
+    </button>
+    {% if q %}
+    <a class="button" href="{% url 'search' %}">Limpar</a>
+    {% endif %}
+  </form>
+</section>
+
+{% if q %}
+  {% if membros or liderancas or lancamentos %}
+  <div class="search-results">
+    {% if membros %}
+    <section class="panel">
+      <div class="panel-head">
+        <div>
+          <h2>Membros</h2>
+          <p>{{ membros_total }} resultado(s) encontrado(s).</p>
+        </div>
+        {% if membros_total > 20 %}
+        <a class="table-action" href="{% url 'members' %}?q={{ q|urlencode }}">
+          Ver todos
+          <svg class="icon" aria-hidden="true"><use href="#i-arrow-right"></use></svg>
+        </a>
+        {% endif %}
+      </div>
+      <div class="activity-list">
+        {% for m in membros %}
+        <a class="activity-item" href="{% url 'member_detail' m.pk %}">
+          <span class="initials" aria-hidden="true">{{ m.nome|first }}</span>
+          <span class="activity-body">
+            <strong>{{ m.nome }}</strong>
+            <small>{{ m.email|default:'E-mail não informado' }} · Matrícula {{ m.pk|stringformat:'06d' }}</small>
+          </span>
+          <span class="activity-meta">
+            <span class="badge{% if m.situacao == 'Inativo' %} off{% endif %}">{{ m.situacao }}</span>
+          </span>
+        </a>
+        {% endfor %}
+      </div>
+    </section>
+    {% endif %}
+
+    {% if liderancas %}
+    <section class="panel">
+      <div class="panel-head">
+        <div>
+          <h2>Liderança</h2>
+          <p>{{ liderancas_total }} resultado(s) encontrado(s).</p>
+        </div>
+        {% if liderancas_total > 20 %}
+        <a class="table-action" href="{% url 'leadership' %}?q={{ q|urlencode }}">
+          Ver todos
+          <svg class="icon" aria-hidden="true"><use href="#i-arrow-right"></use></svg>
+        </a>
+        {% endif %}
+      </div>
+      <div class="activity-list">
+        {% for item in liderancas %}
+        <a class="activity-item" href="{% url 'edit' 'lideranca' item.pk %}">
+          <span class="activity-icon" aria-hidden="true">
+            <svg class="icon"><use href="{% if item.tipo == 'Pastor' %}#i-book{% else %}#i-briefcase{% endif %}"></use></svg>
+          </span>
+          <span class="activity-body">
+            <strong>{{ item.nome }}</strong>
+            <small>{{ item.cargo }} · {{ item.get_tipo_display }}</small>
+          </span>
+          <span class="activity-meta">
+            <span class="badge{% if item.situacao == 'Inativo' %} off{% endif %}">{{ item.situacao }}</span>
+          </span>
+        </a>
+        {% endfor %}
+      </div>
+    </section>
+    {% endif %}
+
+    {% if lancamentos %}
+    <section class="panel">
+      <div class="panel-head">
+        <div>
+          <h2>Financeiro</h2>
+          <p>{{ lancamentos_total }} resultado(s) encontrado(s).</p>
+        </div>
+        {% if lancamentos_total > 20 %}
+        <a class="table-action" href="{% url 'finance' %}?q={{ q|urlencode }}">
+          Ver todos
+          <svg class="icon" aria-hidden="true"><use href="#i-arrow-right"></use></svg>
+        </a>
+        {% endif %}
+      </div>
+      <div class="activity-list">
+        {% for t in lancamentos %}
+        <a class="activity-item" href="{% url 'edit' 'lancamento' t.pk %}">
+          <span class="activity-icon {% if t.tipo == 'Despesa' %}expense{% else %}income{% endif %}" aria-hidden="true">
+            <svg class="icon"><use href="{% if t.tipo == 'Despesa' %}#i-trending-down{% else %}#i-trending-up{% endif %}"></use></svg>
+          </span>
+          <span class="activity-body">
+            <strong>{{ t.descricao }}</strong>
+            <small>{{ t.categoria }} · {{ t.data|date:'d/m/Y' }}</small>
+          </span>
+          <span class="activity-meta">
+            <span class="amount {% if t.tipo == 'Despesa' %}is-negative{% else %}is-positive{% endif %}">R$ {{ t.valor|floatformat:2 }}</span>
+            <small>{{ t.tipo }}</small>
+          </span>
+        </a>
+        {% endfor %}
+      </div>
+    </section>
+    {% endif %}
+  </div>
+  {% else %}
+  <section class="panel">
+    <div class="search-empty">
+      <svg class="icon" aria-hidden="true"><use href="#i-search"></use></svg>
+      <strong>Nenhum resultado encontrado</strong>
+      <p>Tente outro termo para a busca.</p>
+    </div>
+  </section>
+  {% endif %}
+{% endif %}
+{% endblock %}

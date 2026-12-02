@@ -1,0 +1,54 @@
+{% extends 'gestao/base.html' %}
+
+{% block content %}
+<div class="report-grid">
+  {% if acesso.membros %}
+  <section class="panel report-card">
+    <span class="symbol"><svg class="icon" aria-hidden="true"><use href="#i-users"></use></svg></span>
+    <h2>Membros</h2>
+    <p>Cadastro completo de membros, com contatos, ministério, situação e data de ingresso.</p>
+    <a class="button" href="{% url 'export' 'membro' %}">
+      <svg class="icon" aria-hidden="true"><use href="#i-download"></use></svg>
+      Baixar CSV
+    </a>
+  </section>
+  {% endif %}
+
+  {% if acesso.relatorio_financeiro %}
+  <section class="panel report-card">
+    <span class="symbol"><svg class="icon" aria-hidden="true"><use href="#i-wallet"></use></svg></span>
+    <h2>Financeiro</h2>
+    <p>DRE mensal com receitas, despesas e resultado por mês de referência.</p>
+    <form action="{% url 'relatorio_financeiro_pdf' %}" method="get">
+      <div class="form-field">
+        <label for="mes-financeiro">Mês de referência</label>
+        <input type="month" id="mes-financeiro" name="mes" value="{{ mes_atual }}" required>
+      </div>
+      <div class="form-actions-buttons">
+        <button class="button primary" type="submit">
+          <svg class="icon" aria-hidden="true"><use href="#i-download"></use></svg>
+          Baixar DRE em PDF
+        </button>
+        <a class="button" href="{% url 'export' 'lancamento' %}">
+          <svg class="icon" aria-hidden="true"><use href="#i-download"></use></svg>
+          Baixar CSV
+        </a>
+        <button class="button" type="submit" formaction="{% url 'fechamento_financeiro' %}">Ver fechamento</button>
+      </div>
+    </form>
+  </section>
+  {% endif %}
+
+  {% if acesso.lideranca %}
+  <section class="panel report-card">
+    <span class="symbol"><svg class="icon" aria-hidden="true"><use href="#i-user-check"></use></svg></span>
+    <h2>Liderança</h2>
+    <p>Lideranças com cargo, contatos, início do exercício e situação.</p>
+    <a class="button" href="{% url 'export' 'lideranca' %}">
+      <svg class="icon" aria-hidden="true"><use href="#i-download"></use></svg>
+      Baixar CSV
+    </a>
+  </section>
+  {% endif %}
+</div>
+{% endblock %}

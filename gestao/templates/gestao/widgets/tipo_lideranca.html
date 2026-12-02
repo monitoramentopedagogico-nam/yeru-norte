@@ -1,0 +1,6 @@
+{% include 'django/forms/widgets/text.html' %}
+<datalist id="{{ widget.attrs.list }}">
+  {% for valor, rotulo in widget.opcoes %}
+  <option value="{{ valor }}" label="{{ rotulo }}"></option>
+  {% endfor %}
+</datalist>

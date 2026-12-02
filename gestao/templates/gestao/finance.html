@@ -1,0 +1,151 @@
+{% extends 'gestao/base.html' %}
+
+{% block action %}
+<a class="button" href="{% url 'fechamento_financeiro' %}{% if mes %}?mes={{ mes }}{% endif %}">Fechamento mensal</a>
+<a class="button" href="{% url 'fornecedores' %}">Prestadores e fornecedores</a>
+<a class="primary button" href="{% url 'create' 'lancamento' %}">
+  <svg class="icon" aria-hidden="true"><use href="#i-plus"></use></svg>
+  Novo lançamento
+</a>
+{% endblock %}
+
+{% block content %}
+<div class="stats">
+  <article class="stat featured">
+    <div class="stat-top">
+      <small>Saldo do período</small>
+      <span class="symbol"><svg class="icon" aria-hidden="true"><use href="#i-wallet"></use></svg></span>
+    </div>
+    <strong{% if saldo < 0 %} class="is-negative"{% endif %}>R$ {{ saldo|floatformat:2 }}</strong>
+    <em>Receitas menos despesas</em>
+  </article>
+  <article class="stat">
+    <div class="stat-top">
+      <small>Receitas</small>
+      <span class="symbol"><svg class="icon" aria-hidden="true"><use href="#i-trending-up"></use></svg></span>
+    </div>
+    <strong>R$ {{ receitas|floatformat:2 }}</strong>
+    <em>Entradas no período</em>
+  </article>
+  <article class="stat">
+    <div class="stat-top">
+      <small>Despesas</small>
+      <span class="symbol"><svg class="icon" aria-hidden="true"><use href="#i-trending-down"></use></svg></span>
+    </div>
+    <strong>R$ {{ despesas|floatformat:2 }}</strong>
+    <em>Saídas no período</em>
+  </article>
+  <article class="stat">
+    <div class="stat-top">
+      <small>Lançamentos</small>
+      <span class="symbol"><svg class="icon" aria-hidden="true"><use href="#i-list"></use></svg></span>
+    </div>
+    <strong>{{ total }}</strong>
+    <em>Registros no período</em>
+  </article>
+</div>
+
+<section class="panel">
+  <div class="panel-head">
+    <div>
+      <h2>Movimentações financeiras</h2>
+      <p>Acompanhe as entradas e saídas da igreja por período.</p>
+    </div>
+    <div class="panel-head-actions">
+      <a class="button" href="{% url 'export' 'lancamento' %}?mes={{ mes|urlencode }}&amp;q={{ q|urlencode }}&amp;tipo={{ tipo|urlencode }}">
+        <svg class="icon" aria-hidden="true"><use href="#i-download"></use></svg>
+        Exportar filtrados
+      </a>
+    </div>
+  </div>
+
+  <form class="filters" method="get">
+    <div class="search-field">
+      <svg class="icon" aria-hidden="true"><use href="#i-search"></use></svg>
+      <input class="search" name="q" value="{{ q }}" placeholder="Descrição ou categoria" aria-label="Buscar lançamento">
+    </div>
+    <input type="month" name="mes" value="{{ mes }}" aria-label="Filtrar por mês">
+    <select name="tipo" aria-label="Tipo de movimentação">
+      <option value="">Entradas e despesas</option>
+      <option value="Receita"{% if tipo == 'Receita' %} selected{% endif %}>Entradas</option>
+      <option value="Despesa"{% if tipo == 'Despesa' %} selected{% endif %}>Despesas</option>
+    </select>
+    <button class="primary" type="submit">
+      <svg class="icon" aria-hidden="true"><use href="#i-filter"></use></svg>
+      Filtrar
+    </button>
+    {% if q or mes or tipo %}
+    <a class="button" href="{% url 'finance' %}">Limpar</a>
+    {% endif %}
+    <div class="filter-presets">
+      <span>Períodos rápidos:</span>
+      <a class="chip{% if mes == mes_atual %} is-active{% endif %}" href="{% querystring mes=mes_atual page=None %}">Este mês</a>
+      <a class="chip{% if mes == mes_anterior %} is-active{% endif %}" href="{% querystring mes=mes_anterior page=None %}">Mês anterior</a>
+      <a class="chip{% if not mes %} is-active{% endif %}" href="{% url 'finance' %}{% querystring mes=None page=None %}">Todo o período</a>
+    </div>
+  </form>
+
+  <div class="table-wrap">
+    <table aria-label="Lançamentos financeiros">
+      <thead>
+        <tr>
+          <th scope="col">Data</th>
+          <th scope="col">Descrição</th>
+          <th scope="col">Categoria</th>
+          <th scope="col">Tipo</th>
+          <th scope="col">Valor</th>
+          <th scope="col"><span class="sr-only">Ações</span></th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for t in records %}
+        <tr>
+          <td>{{ t.data|date:'d/m/Y' }}</td>
+          <td><strong>{{ t.descricao }}</strong></td>
+          <td>
+            {{ t.categoria }}
+            {% if t.valor_dizimo is not None %}
+            <div><small>Dízimo R$ {{ t.valor_dizimo|floatformat:2 }} · Oferta R$ {{ t.valor_oferta|floatformat:2 }}</small></div>
+            {% endif %}
+          </td>
+          <td>
+            <span class="badge {% if t.tipo == 'Despesa' %}badge-expense{% else %}badge-income{% endif %}">{{ t.tipo }}</span>
+          </td>
+          <td><span class="amount {% if t.tipo == 'Despesa' %}is-negative{% else %}is-positive{% endif %}">R$ {{ t.valor|floatformat:2 }}</span></td>
+          <td>
+            <div class="table-actions">
+              {% if t.tipo == 'Despesa' %}
+              <a class="table-action" href="{% url 'recibo_despesa' t.pk %}">
+                <svg class="icon" aria-hidden="true"><use href="#i-file-text"></use></svg>
+                Emitir recibo
+              </a>
+              {% endif %}
+              <a class="table-action" href="{% url 'edit' 'lancamento' t.pk %}">
+                <svg class="icon" aria-hidden="true"><use href="#i-edit"></use></svg>
+                Editar
+              </a>
+              <a class="table-action danger" href="{% url 'delete' 'lancamento' t.pk %}">
+                <svg class="icon" aria-hidden="true"><use href="#i-trash"></use></svg>
+                Excluir
+              </a>
+            </div>
+          </td>
+        </tr>
+        {% empty %}
+        <tr>
+          <td colspan="6" class="empty">
+            <svg class="icon" aria-hidden="true"><use href="#i-wallet"></use></svg>
+            Nenhum lançamento encontrado para os filtros selecionados.
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+
+  <div class="panel-foot">
+    <span>{{ page_obj.paginator.count }} lançamento(s) na listagem · Valores em reais (BRL)</span>
+    {% include 'gestao/_pagination.html' %}
+  </div>
+</section>
+{% endblock %}

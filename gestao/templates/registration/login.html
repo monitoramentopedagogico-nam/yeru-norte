@@ -1,0 +1,80 @@
+{% load static %}<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#292929">
+  <title>Entrar · Igreja Yerushalaim</title>
+  <link rel="stylesheet" href="{% static 'gestao/app.css' %}?v=paleta-logo">
+</head>
+<body class="auth-body">
+  {% include 'gestao/_icons.html' %}
+
+  <main class="auth-shell">
+    <section class="auth-brand" aria-label="Igreja Yerushalaim">
+      <a class="brand" href="{% url 'dashboard' %}">
+        <span class="brand-mark" aria-hidden="true">Y</span>
+        <span class="brand-text">Yerushalaim<small>Igreja · Gestão</small></span>
+      </a>
+
+      <div class="auth-brand-copy">
+        <div class="eyebrow">Gestão eclesiástica</div>
+        <h1>Organização que acolhe.<br>Cuidado com cada pessoa.</h1>
+        <p>Membros, liderança, finanças e carteirinhas em um só lugar, com segurança e simplicidade.</p>
+
+        <ul class="auth-features">
+          <li><svg class="icon" aria-hidden="true"><use href="#i-users"></use></svg> Cadastro completo de membros</li>
+          <li><svg class="icon" aria-hidden="true"><use href="#i-wallet"></use></svg> Controle financeiro e relatórios</li>
+          <li><svg class="icon" aria-hidden="true"><use href="#i-card"></use></svg> Carteirinhas com verificação por QR Code</li>
+        </ul>
+      </div>
+
+      <div class="auth-quote">
+        <strong>Gestão com propósito</strong>
+        Cada registro representa uma pessoa e uma história.
+      </div>
+    </section>
+
+    <section class="auth-panel">
+      <div class="auth-card">
+        <div class="auth-mobile-brand">
+          <span class="brand-mark" aria-hidden="true">Y</span>
+          <span class="brand-text">Yerushalaim<small>Igreja · Gestão</small></span>
+        </div>
+
+        <div class="auth-lock" aria-hidden="true">
+          <svg class="icon"><use href="#i-lock"></use></svg>
+        </div>
+
+        <div class="eyebrow">Acesso restrito</div>
+        <h2>Entrar na gestão</h2>
+        <p>Use sua conta administrativa para continuar.</p>
+
+        {% if form.non_field_errors %}
+        <div class="alert alert-error" role="alert">{{ form.non_field_errors|striptags }}</div>
+        {% endif %}
+
+        <form method="post" class="auth-form">
+          {% csrf_token %}
+          {% for field in form %}
+          <div class="form-field{% if field.errors %} has-error{% endif %}">
+            <label for="{{ field.id_for_label }}">{{ field.label }}{% if field.field.required %}<span class="required" aria-hidden="true">*</span>{% endif %}</label>
+            {{ field }}
+            {{ field.errors }}
+          </div>
+          {% endfor %}
+          <input type="hidden" name="next" value="{{ next }}">
+          <button class="primary auth-submit" type="submit">
+            Entrar
+            <svg class="icon" aria-hidden="true"><use href="#i-arrow-right"></use></svg>
+          </button>
+        </form>
+
+        <p class="auth-hint">Acesso exclusivo para membros da equipe administrativa.</p>
+      </div>
+
+      <p class="auth-footer">© {% now "Y" %} Igreja Yerushalaim · Gestão com propósito</p>
+    </section>
+  </main>
+</body>
+</html>

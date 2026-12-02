@@ -1,0 +1,28 @@
+{% extends 'gestao/base.html' %}
+
+{% block content %}
+<section class="panel danger-panel">
+  <div class="danger-icon" aria-hidden="true">
+    <svg class="icon"><use href="#i-trash"></use></svg>
+  </div>
+  <div class="eyebrow">Ação permanente</div>
+  <h2>Excluir registro</h2>
+  <p>Esta ação não pode ser desfeita. Deseja excluir permanentemente o registro abaixo?</p>
+  <span class="record-name">{{ record }}</span>
+  <p>Revise as informações antes de confirmar a exclusão.</p>
+
+  <form method="post">
+    {% csrf_token %}
+    <div class="form-actions">
+      <a class="button" href="{% url target %}">
+        <svg class="icon" aria-hidden="true"><use href="#i-arrow-left"></use></svg>
+        Cancelar
+      </a>
+      <button class="negative" type="submit">
+        <svg class="icon" aria-hidden="true"><use href="#i-trash"></use></svg>
+        Confirmar exclusão
+      </button>
+    </div>
+  </form>
+</section>
+{% endblock %}

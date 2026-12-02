@@ -1,0 +1,147 @@
+{% extends 'gestao/base.html' %}
+
+{% block action %}
+{% if acesso.geral %}
+<a class="button" href="{% url 'card_settings' %}">
+  <svg class="icon" aria-hidden="true"><use href="#i-settings"></use></svg>
+  Assinatura do pastor
+</a>
+{% endif %}
+<a class="primary button" href="{% url 'create' 'membro' %}">
+  <svg class="icon" aria-hidden="true"><use href="#i-plus"></use></svg>
+  Novo membro
+</a>
+{% endblock %}
+
+{% block content %}
+<div class="stats">
+  <article class="stat featured">
+    <div class="stat-top">
+      <small>Membros ativos</small>
+      <span class="symbol"><svg class="icon" aria-hidden="true"><use href="#i-users"></use></svg></span>
+    </div>
+    <strong>{{ ativos }}</strong>
+    <em>Cadastros com situação ativa</em>
+  </article>
+  <article class="stat">
+    <div class="stat-top">
+      <small>Novos neste mês</small>
+      <span class="symbol"><svg class="icon" aria-hidden="true"><use href="#i-user-plus"></use></svg></span>
+    </div>
+    <strong>{{ novos }}</strong>
+    <em>Ingressos no mês atual</em>
+  </article>
+  <article class="stat">
+    <div class="stat-top">
+      <small>Batizados</small>
+      <span class="symbol"><svg class="icon" aria-hidden="true"><use href="#i-award"></use></svg></span>
+    </div>
+    <strong>{{ batizados }}</strong>
+    <em>Membros batizados</em>
+  </article>
+  <article class="stat">
+    <div class="stat-top">
+      <small>Total de membros</small>
+      <span class="symbol"><svg class="icon" aria-hidden="true"><use href="#i-list"></use></svg></span>
+    </div>
+    <strong>{{ total }}</strong>
+    <em>Base completa de cadastros</em>
+  </article>
+</div>
+
+<section class="panel">
+  <div class="panel-head">
+    <div>
+      <h2>Comunidade de membros</h2>
+      <p>Consulte, edite e emita carteirinhas dos membros cadastrados.</p>
+    </div>
+    <div class="panel-head-actions">
+      <a class="button" href="{% url 'export' 'membro' %}?q={{ q|urlencode }}&situacao={{ situacao|urlencode }}">
+        <svg class="icon" aria-hidden="true"><use href="#i-download"></use></svg>
+        Exportar filtrados
+      </a>
+    </div>
+  </div>
+
+  <form class="filters" method="get">
+    <div class="search-field">
+      <svg class="icon" aria-hidden="true"><use href="#i-search"></use></svg>
+      <input name="q" value="{{ q }}" placeholder="Nome, apelido, celular, CPF ou e-mail" aria-label="Pesquisar membros">
+    </div>
+    <select name="situacao" aria-label="Filtrar por situação">
+      <option value="">Todas as situações</option>
+      <option {% if situacao == 'Ativo' %}selected{% endif %}>Ativo</option>
+      <option {% if situacao == 'Inativo' %}selected{% endif %}>Inativo</option>
+    </select>
+    <button class="primary" type="submit">
+      <svg class="icon" aria-hidden="true"><use href="#i-filter"></use></svg>
+      Filtrar
+    </button>
+    {% if q or situacao %}
+    <a class="button" href="{% url 'members' %}">Limpar</a>
+    {% endif %}
+  </form>
+
+  <div class="table-wrap">
+    <table aria-label="Lista de membros">
+      <thead>
+        <tr>
+          <th scope="col">Nome / e-mail</th>
+          <th scope="col">Celular</th>
+          <th scope="col">Ministério</th>
+          <th scope="col">Situação</th>
+          <th scope="col">Batizado</th>
+          <th scope="col"><span class="sr-only">Ações</span></th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for m in records %}
+        <tr>
+          <td>
+            <div class="person">
+              <span class="initials" aria-hidden="true">{{ m.nome|first }}</span>
+              <span>
+                <b><a href="{% url 'member_detail' m.pk %}">{{ m.nome }}</a></b>
+                <small>{{ m.email|default:'E-mail não informado' }}</small>
+              </span>
+            </div>
+          </td>
+          <td>{{ m.celular|default:'—' }}</td>
+          <td>{{ m.ministerio|default:'—' }}</td>
+          <td><span class="badge{% if m.situacao == 'Inativo' %} off{% endif %}">{{ m.situacao }}</span></td>
+          <td>{{ m.batizado|yesno:'Sim,Não' }}</td>
+          <td>
+            <div class="table-actions">
+              <a class="table-action" href="{% url 'member_detail' m.pk %}">
+                <svg class="icon" aria-hidden="true"><use href="#i-eye"></use></svg>
+                Perfil
+              </a>
+              <a class="table-action" href="{% url 'edit' 'membro' m.pk %}">
+                <svg class="icon" aria-hidden="true"><use href="#i-edit"></use></svg>
+                Editar
+              </a>
+              <a class="table-action" href="{% url 'membership_card' m.pk %}">
+                <svg class="icon" aria-hidden="true"><use href="#i-card"></use></svg>
+                Carteirinha
+              </a>
+            </div>
+          </td>
+        </tr>
+        {% empty %}
+        <tr>
+          <td colspan="6" class="empty">
+            <svg class="icon" aria-hidden="true"><use href="#i-users"></use></svg>
+            Nenhum membro encontrado. Cadastre o primeiro membro ou ajuste os filtros.
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+
+  <div class="panel-foot">
+    <span>{{ page_obj.paginator.count }} membro(s) encontrado(s)</span>
+    {% include 'gestao/_pagination.html' %}
+  </div>
+</section>
+{% endblock %}

@@ -1,0 +1,84 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  {% load static %}
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Recibo de pagamento · Igreja Yerushalaim</title>
+  <link rel="stylesheet" href="{% static 'gestao/app.css' %}?v=paleta-logo">
+  <style>
+    .recibo-pagina { max-width: 760px; margin: auto; padding: 24px 16px; }
+    .recibo-acoes { display: flex; flex-wrap: wrap; gap: 12px; margin-bottom: 20px; }
+    .recibo-papel { padding: clamp(20px, 5vw, 48px); background: white; overflow-wrap: anywhere; }
+    .recibo-papel h1 { margin: 0 0 20px; }
+    .recibo-papel p { line-height: 1.6; }
+    .recibo-cabecalho { display: flex; align-items: center; justify-content: space-between; gap: 16px; text-align: right; margin-bottom: 36px; }
+    .recibo-logo { width: clamp(64px, 18vw, 96px); height: auto; flex-shrink: 0; }
+    .recibo-cabecalho h1 { margin-bottom: 8px; }
+    .recibo-cabecalho p { margin: 0; }
+    .recibo-local { text-align: right; margin-top: 22px; }
+    .recibo-assinatura { border-top: 1px solid currentColor; text-align: center; margin: 64px auto 0; max-width: 360px; padding-top: 8px; }
+    @page { size: A4; margin: 18mm; }
+    @media print {
+      body { background: white; color: black; }
+      .recibo-acoes { display: none; }
+      .recibo-pagina, .recibo-papel { max-width: none; margin: 0; padding: 0; }
+      .recibo-papel { border: 0; box-shadow: none; }
+      .recibo-logo { width: 25mm; }
+      .recibo-assinatura { break-inside: avoid; }
+    }
+  </style>
+</head>
+<body>
+  <main class="recibo-pagina">
+    <nav class="recibo-acoes" aria-label="Ações do recibo">
+      <a class="button" href="{% url 'finance' %}">Voltar ao financeiro</a>
+      {% if recibo %}
+      <a class="button" href="{% url 'recibo_despesa' lancamento.pk %}">Preencher novamente</a>
+      <button class="primary" type="button" onclick="window.print()">Imprimir / Salvar PDF</button>
+      {% endif %}
+    </nav>
+
+    <article class="panel recibo-papel">
+      {% if recibo %}
+      <header class="recibo-cabecalho">
+        <img class="recibo-logo" src="{% static 'gestao/logo-recibo.jpg' %}" alt="Igreja Batista Yerushalaim" width="480" height="480">
+        <div>
+          <h1>Recibo nº {{ lancamento.pk }}</h1>
+          <p><strong>Valor de R$ {{ lancamento.valor|floatformat:'2g' }}</strong></p>
+        </div>
+      </header>
+      <p>Recebi da <strong>Igreja Yerushalaim</strong> a importância de
+        <strong>R$ {{ lancamento.valor|floatformat:'2g' }}</strong>,
+        referente a <strong>{{ lancamento.descricao }}</strong>.</p>
+      <p>Firmo este recibo para confirmar o recebimento do valor indicado.</p>
+      <p class="recibo-local">{% if recibo.cidade %}{{ recibo.cidade }}, {% endif %}{{ lancamento.data|date:'j \\d\\e F \\d\\e Y'|lower }}</p>
+      <footer class="recibo-assinatura">
+        <strong>{{ recibo.favorecido }}</strong><br>
+        {% if '/' in recibo.documento %}CNPJ{% else %}CPF{% endif %} {{ recibo.documento }}<br>
+        Assinatura do recebedor ou representante
+      </footer>
+      {% else %}
+      <h1>Recibo de pagamento</h1>
+      <p><strong>{{ lancamento.descricao }}</strong> · {{ lancamento.data|date:'d/m/Y' }} · R$ {{ lancamento.valor|floatformat:'2g' }}</p>
+      {% if lancamento.fornecedor %}
+      <p><strong>Recebedor</strong> {{ lancamento.fornecedor }}</p>
+      {% else %}
+      <p><a href="{% url 'edit' 'lancamento' lancamento.pk %}">Vincular um prestador ou fornecedor ao lançamento</a></p>
+      {% endif %}
+      <form method="post">
+        {% csrf_token %}
+        {% for field in form %}
+        <div class="form-field{% if field.errors %} has-error{% endif %}">
+          {{ field.label_tag }}
+          {{ field }}
+          {{ field.errors }}
+        </div>
+        {% endfor %}
+        <button class="primary" type="submit">Gerar recibo</button>
+      </form>
+      {% endif %}
+    </article>
+  </main>
+</body>
+</html>

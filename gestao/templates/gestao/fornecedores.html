@@ -1,0 +1,32 @@
+{% extends 'gestao/base.html' %}
+
+{% block subtitle %}Cadastre quem recebe pagamentos para reutilizar os dados nos recibos.{% endblock %}
+
+{% block action %}
+<a class="button" href="{% url 'finance' %}">Voltar ao financeiro</a>
+<a class="primary button" href="{% url 'create' 'fornecedor' %}">Novo prestador ou fornecedor</a>
+{% endblock %}
+
+{% block content %}
+<section class="panel">
+  <div class="table-wrap">
+    <table>
+      <thead>
+        <tr><th>Nome ou razão social</th><th>CPF ou CNPJ</th><th>Ações</th></tr>
+      </thead>
+      <tbody>
+        {% for fornecedor in page_obj %}
+        <tr>
+          <td>{{ fornecedor.nome }}</td>
+          <td>{{ fornecedor.documento }}</td>
+          <td><a class="table-action" href="{% url 'edit' 'fornecedor' fornecedor.pk %}">Editar</a></td>
+        </tr>
+        {% empty %}
+        <tr><td colspan="3">Nenhum prestador ou fornecedor cadastrado.</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {% include 'gestao/_pagination.html' %}
+</section>
+{% endblock %}

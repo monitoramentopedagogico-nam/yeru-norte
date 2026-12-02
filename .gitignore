@@ -1,0 +1,11 @@
+__pycache__/
+*.py[cod]
+.venv/
+.env
+config/database.local.json
+db.sqlite3
+db.sqlite3-*
+staticfiles/
+backups/
+media/
+private_media/

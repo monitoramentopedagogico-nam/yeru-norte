@@ -1,0 +1,243 @@
+{% extends 'gestao/base.html' %}
+
+{% block action %}
+<a class="button" href="{% url 'create' 'membro' %}">
+  <svg class="icon" aria-hidden="true"><use href="#i-user-plus"></use></svg>
+  Novo membro
+</a>
+<a class="primary button" href="{% url 'create' 'lancamento' %}">
+  <svg class="icon" aria-hidden="true"><use href="#i-plus"></use></svg>
+  Novo lançamento
+</a>
+{% endblock %}
+
+{% block content %}
+<div class="stats">
+  <article class="stat featured">
+    <div class="stat-top">
+      <small>Membros ativos</small>
+      <span class="symbol"><svg class="icon" aria-hidden="true"><use href="#i-users"></use></svg></span>
+    </div>
+    <strong>{{ membros_ativos }}</strong>
+    <em>{{ membros_total }} cadastros no total</em>
+  </article>
+  <article class="stat">
+    <div class="stat-top">
+      <small>Novos membros</small>
+      <span class="symbol"><svg class="icon" aria-hidden="true"><use href="#i-user-plus"></use></svg></span>
+    </div>
+    <strong>{{ novos_membros }}</strong>
+    <em>Ingressos em {{ mes_nome }}</em>
+  </article>
+  <article class="stat">
+    <div class="stat-top">
+      <small>Saldo do mês</small>
+      <span class="symbol"><svg class="icon" aria-hidden="true"><use href="#i-wallet"></use></svg></span>
+    </div>
+    <strong{% if saldo_mes < 0 %} class="is-negative"{% endif %}>R$ {{ saldo_mes|floatformat:2 }}</strong>
+    <em>Receitas menos despesas</em>
+  </article>
+  <article class="stat">
+    <div class="stat-top">
+      <small>Lançamentos no mês</small>
+      <span class="symbol"><svg class="icon" aria-hidden="true"><use href="#i-list"></use></svg></span>
+    </div>
+    <strong>{{ lancamentos_mes }}</strong>
+    <em>{{ mes_nome }} de {{ ano_atual }}</em>
+  </article>
+</div>
+
+<section class="panel chart-panel">
+  <div class="panel-head">
+    <div>
+      <h2>Balanço dos últimos seis meses</h2>
+      <p>Receitas e despesas registradas mês a mês.</p>
+    </div>
+    <div class="chart-legend">
+      <span><i class="chart-dot" aria-hidden="true"></i> Receitas</span>
+      <span><i class="chart-dot expense" aria-hidden="true"></i> Despesas</span>
+    </div>
+  </div>
+
+  <div class="chart" role="img" aria-label="Gráfico de receitas e despesas dos últimos seis meses">
+    {% for item in serie_financeira %}
+    <div class="chart-col">
+      <div class="chart-bars">
+        <span class="chart-bar" style="height: {{ item.receita_pct }}%" title="{{ item.rotulo }} · Receitas: R$ {{ item.receitas|floatformat:2 }} · Saldo: R$ {{ item.saldo|floatformat:2 }}"></span>
+        <span class="chart-bar expense" style="height: {{ item.despesa_pct }}%" title="{{ item.rotulo }} · Despesas: R$ {{ item.despesas|floatformat:2 }} · Saldo: R$ {{ item.saldo|floatformat:2 }}"></span>
+      </div>
+      <span class="chart-label">{{ item.rotulo }}</span>
+    </div>
+    {% endfor %}
+  </div>
+</section>
+
+<div class="dashboard-grid">
+  <div class="dashboard-main">
+    <section class="panel">
+      <div class="panel-head">
+        <div>
+          <h2>Últimos membros</h2>
+          <p>Cadastros mais recentes da igreja.</p>
+        </div>
+        <a class="table-action" href="{% url 'members' %}">
+          Ver todos
+          <svg class="icon" aria-hidden="true"><use href="#i-arrow-right"></use></svg>
+        </a>
+      </div>
+      <div class="activity-list">
+        {% for m in ultimos_membros %}
+        <a class="activity-item" href="{% url 'member_detail' m.pk %}">
+          <span class="initials" aria-hidden="true">{{ m.nome|first }}</span>
+          <span class="activity-body">
+            <strong>{{ m.nome }}</strong>
+            <small>{{ m.ministerio|default:'Sem ministério informado' }} · {{ m.situacao }}</small>
+          </span>
+          <span class="activity-meta">
+            {{ m.ingresso|date:'d/m/Y' }}
+            <small>Ingresso</small>
+          </span>
+        </a>
+        {% empty %}
+        <div class="dashboard-empty">Nenhum membro cadastrado ainda. Use o botão “Novo membro” para começar.</div>
+        {% endfor %}
+      </div>
+    </section>
+
+    <section class="panel">
+      <div class="panel-head">
+        <div>
+          <h2>Últimos lançamentos</h2>
+          <p>Movimentações financeiras recentes.</p>
+        </div>
+        <a class="table-action" href="{% url 'finance' %}">
+          Ver todos
+          <svg class="icon" aria-hidden="true"><use href="#i-arrow-right"></use></svg>
+        </a>
+      </div>
+      <div class="activity-list">
+        {% for t in ultimos_lancamentos %}
+        <a class="activity-item" href="{% url 'edit' 'lancamento' t.pk %}">
+          <span class="activity-icon {% if t.tipo == 'Despesa' %}expense{% else %}income{% endif %}" aria-hidden="true">
+            <svg class="icon"><use href="{% if t.tipo == 'Despesa' %}#i-trending-down{% else %}#i-trending-up{% endif %}"></use></svg>
+          </span>
+          <span class="activity-body">
+            <strong>{{ t.descricao }}</strong>
+            <small>{{ t.categoria }} · {{ t.data|date:'d/m/Y' }}</small>
+          </span>
+          <span class="activity-meta">
+            <span class="amount {% if t.tipo == 'Despesa' %}is-negative{% else %}is-positive{% endif %}">R$ {{ t.valor|floatformat:2 }}</span>
+            <small>{{ t.tipo }}</small>
+          </span>
+        </a>
+        {% empty %}
+        <div class="dashboard-empty">Nenhum lançamento financeiro registrado.</div>
+        {% endfor %}
+      </div>
+    </section>
+  </div>
+
+  <aside class="dashboard-side">
+    <section class="panel">
+      <div class="panel-head">
+        <div>
+          <h2>Aniversariantes do mês</h2>
+          <p>{{ mes_nome|capfirst }}</p>
+        </div>
+      </div>
+      <div class="activity-list">
+        {% for membro in aniversariantes %}
+        <a class="activity-item" href="{% url 'member_detail' membro.pk %}">
+          <span class="activity-body"><strong>{{ membro.nome }}</strong></span>
+          <span class="activity-meta">{{ membro.data_nascimento|date:'d/m' }}</span>
+        </a>
+        {% empty %}
+        <div class="dashboard-empty">Nenhum aniversário cadastrado para este mês.</div>
+        {% endfor %}
+      </div>
+    </section>
+
+    <section class="panel">
+      <div class="panel-head">
+        <div>
+          <h2>Resumo financeiro</h2>
+          <p>{{ mes_nome }} de {{ ano_atual }}</p>
+        </div>
+      </div>
+      <div class="summary-body">
+        <div class="summary-row">
+          <span>Receitas</span>
+          <strong class="amount is-positive">R$ {{ receitas_mes|floatformat:2 }}</strong>
+        </div>
+        <div class="summary-row">
+          <span>Despesas</span>
+          <strong class="amount is-negative">R$ {{ despesas_mes|floatformat:2 }}</strong>
+        </div>
+        <div class="summary-row total">
+          <span>Saldo do mês</span>
+          <strong class="amount">R$ {{ saldo_mes|floatformat:2 }}</strong>
+        </div>
+      </div>
+      <div class="summary-actions">
+        <a class="button" href="{% url 'finance' %}">
+          <svg class="icon" aria-hidden="true"><use href="#i-wallet"></use></svg>
+          Ver financeiro
+        </a>
+      </div>
+    </section>
+
+    <section class="panel">
+      <div class="panel-head">
+        <div>
+          <h2>Liderança</h2>
+          <p>Equipe ativa atualmente.</p>
+        </div>
+      </div>
+      <div class="summary-body">
+        <div class="summary-row">
+          <span>Diretores ativos</span>
+          <strong>{{ diretores_ativos }}</strong>
+        </div>
+        <div class="summary-row">
+          <span>Pastores ativos</span>
+          <strong>{{ pastores_ativos }}</strong>
+        </div>
+      </div>
+      <div class="summary-actions">
+        <a class="button" href="{% url 'leadership' %}">
+          <svg class="icon" aria-hidden="true"><use href="#i-user-check"></use></svg>
+          Ver liderança
+        </a>
+      </div>
+    </section>
+
+    <section class="panel">
+      <div class="panel-head">
+        <h2>Ações rápidas</h2>
+      </div>
+      <div class="quick-actions">
+        <a class="button" href="{% url 'create' 'membro' %}">
+          <svg class="icon" aria-hidden="true"><use href="#i-user-plus"></use></svg>
+          Cadastrar membro
+        </a>
+        <a class="button" href="{% url 'create' 'lancamento' %}">
+          <svg class="icon" aria-hidden="true"><use href="#i-plus"></use></svg>
+          Novo lançamento
+        </a>
+        <a class="button" href="{% url 'create' 'lideranca' %}">
+          <svg class="icon" aria-hidden="true"><use href="#i-user-check"></use></svg>
+          Cadastrar liderança
+        </a>
+        <a class="button" href="{% url 'card_settings' %}">
+          <svg class="icon" aria-hidden="true"><use href="#i-settings"></use></svg>
+          Assinatura do pastor
+        </a>
+        <a class="button" href="{% url 'reports' %}">
+          <svg class="icon" aria-hidden="true"><use href="#i-chart"></use></svg>
+          Relatórios e exportações
+        </a>
+      </div>
+    </section>
+  </aside>
+</div>
+{% endblock %}

@@ -1,0 +1,127 @@
+{% extends 'gestao/base.html' %}
+
+{% block action %}
+<a class="primary button" href="{% url 'create' 'lideranca' %}">
+  <svg class="icon" aria-hidden="true"><use href="#i-plus"></use></svg>
+  Cadastrar liderança
+</a>
+{% endblock %}
+
+{% block content %}
+<div class="stats">
+  <article class="stat featured">
+    <div class="stat-top">
+      <small>Diretores ativos</small>
+      <span class="symbol"><svg class="icon" aria-hidden="true"><use href="#i-briefcase"></use></svg></span>
+    </div>
+    <strong>{{ diretores }}</strong>
+    <em>Diretoria em exercício</em>
+  </article>
+  <article class="stat">
+    <div class="stat-top">
+      <small>Pastores ativos</small>
+      <span class="symbol"><svg class="icon" aria-hidden="true"><use href="#i-book"></use></svg></span>
+    </div>
+    <strong>{{ pastores }}</strong>
+    <em>Equipe pastoral em exercício</em>
+  </article>
+</div>
+
+<section class="panel">
+  <div class="panel-head">
+    <div>
+      <h2>Liderança da igreja</h2>
+      <p>Lideranças cadastradas com seus cargos e contatos.</p>
+    </div>
+    <div class="panel-head-actions">
+      <a class="button" href="{% url 'export' 'lideranca' %}?q={{ q|urlencode }}&tipo={{ tipo|urlencode }}&situacao={{ situacao|urlencode }}">
+        <svg class="icon" aria-hidden="true"><use href="#i-download"></use></svg>
+        Exportar filtrados
+      </a>
+    </div>
+  </div>
+
+  <form class="filters" method="get">
+    <div class="search-field">
+      <svg class="icon" aria-hidden="true"><use href="#i-search"></use></svg>
+      <input class="search" name="q" value="{{ q }}" placeholder="Nome, cargo ou e-mail" aria-label="Pesquisar liderança">
+    </div>
+    <select name="tipo" aria-label="Filtrar por tipo">
+      <option value="">Todos os tipos</option>
+      {% for valor, rotulo in tipos %}
+      <option value="{{ valor }}" {% if tipo == valor %}selected{% endif %}>{{ rotulo }}</option>
+      {% endfor %}
+    </select>
+    <select name="situacao" aria-label="Filtrar por situação">
+      <option value="">Todas as situações</option>
+      <option {% if situacao == 'Ativo' %}selected{% endif %}>Ativo</option>
+      <option {% if situacao == 'Inativo' %}selected{% endif %}>Inativo</option>
+    </select>
+    <button class="primary" type="submit">
+      <svg class="icon" aria-hidden="true"><use href="#i-filter"></use></svg>
+      Filtrar
+    </button>
+    {% if q or tipo or situacao %}
+    <a class="button" href="{% url 'leadership' %}">Limpar</a>
+    {% endif %}
+  </form>
+
+  <div class="table-wrap">
+    <table aria-label="Liderança da igreja">
+      <thead>
+        <tr>
+          <th scope="col">Nome / e-mail</th>
+          <th scope="col">Tipo</th>
+          <th scope="col">Cargo</th>
+          <th scope="col">Celular</th>
+          <th scope="col">Situação</th>
+          <th scope="col"><span class="sr-only">Ações</span></th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for item in records %}
+        <tr>
+          <td>
+            <div class="person">
+              <span class="initials" aria-hidden="true">{{ item.nome|first }}</span>
+              <span>
+                <b>{{ item.nome }}</b>
+                <small>{{ item.email|default:'E-mail não informado' }}</small>
+              </span>
+            </div>
+          </td>
+          <td>{{ item.get_tipo_display }}</td>
+          <td>{{ item.cargo }}</td>
+          <td>{{ item.celular|default:'—' }}</td>
+          <td><span class="badge{% if item.situacao == 'Inativo' %} off{% endif %}">{{ item.situacao }}</span></td>
+          <td>
+            <div class="table-actions">
+              <a class="table-action" href="{% url 'edit' 'lideranca' item.pk %}">
+                <svg class="icon" aria-hidden="true"><use href="#i-edit"></use></svg>
+                Editar
+              </a>
+              <a class="table-action danger" href="{% url 'delete' 'lideranca' item.pk %}">
+                <svg class="icon" aria-hidden="true"><use href="#i-trash"></use></svg>
+                Excluir
+              </a>
+            </div>
+          </td>
+        </tr>
+        {% empty %}
+        <tr>
+          <td colspan="6" class="empty">
+            <svg class="icon" aria-hidden="true"><use href="#i-user-check"></use></svg>
+            Nenhuma liderança encontrada.
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+
+  <div class="panel-foot">
+    <span>{{ page_obj.paginator.count }} cadastro(s) encontrado(s)</span>
+    {% include 'gestao/_pagination.html' %}
+  </div>
+</section>
+{% endblock %}

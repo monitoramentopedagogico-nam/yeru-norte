@@ -1,0 +1,235 @@
+{% extends 'gestao/base.html' %}
+
+{% block action %}
+<a class="button" href="{% url 'members' %}">
+  <svg class="icon" aria-hidden="true"><use href="#i-arrow-left"></use></svg>
+  Voltar aos membros
+</a>
+{% endblock %}
+
+{% block content %}
+<div class="profile-grid">
+  <aside class="panel profile-card">
+    <div class="profile-photo">
+      <span aria-hidden="true">{{ member.nome|first|upper }}</span>
+      {% if member.foto %}
+      <img src="{% url 'card_image' 'foto' member.pk %}" alt="" onerror="this.remove()">
+      {% endif %}
+    </div>
+
+    <h2>{{ member.nome }}</h2>
+    {% if idade is not None %}
+    <p>{{ idade }} ano{{ idade|pluralize }}</p>
+    {% endif %}
+    <span class="badge{% if member.situacao == 'Inativo' %} off{% endif %}">{{ member.situacao }}</span>
+    <p>{{ member.ministerio|default:'Membro da igreja' }}</p>
+
+    <div class="profile-actions">
+      <a class="primary button" href="{% url 'membership_card' member.pk %}">
+        <svg class="icon" aria-hidden="true"><use href="#i-card"></use></svg>
+        Abrir carteirinha
+      </a>
+      <a class="button" href="{% url 'edit' 'membro' member.pk %}">
+        <svg class="icon" aria-hidden="true"><use href="#i-edit"></use></svg>
+        Editar cadastro
+      </a>
+      <form method="post" action="{% url 'toggle_member_status' member.pk %}">
+        {% csrf_token %}
+        <button class="button" type="submit">
+          {% if member.situacao == 'Ativo' %}
+          <svg class="icon" aria-hidden="true"><use href="#i-close"></use></svg>
+          Inativar cadastro
+          {% else %}
+          <svg class="icon" aria-hidden="true"><use href="#i-check-circle"></use></svg>
+          Reativar cadastro
+          {% endif %}
+        </button>
+      </form>
+      <a class="button negative" href="{% url 'delete' 'membro' member.pk %}">
+        <svg class="icon" aria-hidden="true"><use href="#i-trash"></use></svg>
+        Excluir membro
+      </a>
+    </div>
+  </aside>
+
+  <div class="stack">
+    <section class="panel">
+      <div class="panel-head">
+        <div>
+          <h2>Informações do membro</h2>
+          <p>Dados pessoais e eclesiásticos do cadastro.</p>
+        </div>
+        <a class="table-action" href="{% url 'edit' 'membro' member.pk %}">
+          <svg class="icon" aria-hidden="true"><use href="#i-edit"></use></svg>
+          Editar
+        </a>
+      </div>
+
+      <dl class="detail-grid">
+        <div>
+          <dt>E-mail</dt>
+          <dd>{% if member.email %}<a href="mailto:{{ member.email }}">{{ member.email }}</a>{% else %}Não informado{% endif %}</dd>
+        </div>
+        <div>
+          <dt>Celular</dt>
+          <dd>{% if member.celular %}<a href="tel:{{ member.celular }}">{{ member.celular }}</a>{% else %}Não informado{% endif %}</dd>
+        </div>
+        <div>
+          <dt>CPF</dt>
+          <dd>{{ member.cpf|default:'Não informado' }}</dd>
+        </div>
+        <div>
+          <dt>Ministério</dt>
+          <dd>{{ member.ministerio|default:'Não informado' }}</dd>
+        </div>
+        <div>
+          <dt>Situação</dt>
+          <dd>{{ member.situacao }}</dd>
+        </div>
+        <div>
+          <dt>Batizado</dt>
+          <dd>{{ member.batizado|yesno:'Sim,Não' }}</dd>
+        </div>
+        <div>
+          <dt>Status de conversão</dt>
+          <dd>{{ member.get_status_conversao_display }}</dd>
+        </div>
+        <div>
+          <dt>Data de conversão</dt>
+          <dd>{{ member.data_conversao|date:'d/m/Y'|default:'Não informada' }}</dd>
+        </div>
+        <div>
+          <dt>Data de batismo nas águas</dt>
+          <dd>{{ member.data_batismo_aguas|date:'d/m/Y'|default:'Não informada' }}</dd>
+        </div>
+        <div>
+          <dt>Data de batismo no Espírito Santo</dt>
+          <dd>{{ member.data_batismo_espirito|date:'d/m/Y'|default:'Não informada' }}</dd>
+        </div>
+        <div>
+          <dt>Data de ingresso</dt>
+          <dd>{{ member.ingresso|date:'d/m/Y' }}</dd>
+        </div>
+        <div>
+          <dt>Matrícula</dt>
+          <dd>{{ member.pk|stringformat:'06d' }}</dd>
+        </div>
+      </dl>
+
+      <div class="profile-footer">
+        <span>Cadastro de {{ member.nome }}</span>
+        <span class="badge{% if member.situacao == 'Inativo' %} off{% endif %}">{{ member.situacao }}</span>
+      </div>
+    </section>
+
+    <section class="panel">
+      <div class="panel-head">
+        <div>
+          <h2>Dados pessoais</h2>
+          <p>Nascimento, estado civil e endereço.</p>
+        </div>
+        <a class="table-action" href="{% url 'edit' 'membro' member.pk %}">
+          <svg class="icon" aria-hidden="true"><use href="#i-edit"></use></svg>
+          Editar
+        </a>
+      </div>
+
+      <dl class="detail-grid">
+        <div>
+          <dt>Data de nascimento</dt>
+          <dd>{% if member.data_nascimento %}{{ member.data_nascimento|date:'d/m/Y' }}{% else %}Não informado{% endif %}</dd>
+        </div>
+        <div>
+          <dt>Estado civil</dt>
+          <dd>{{ member.estado_civil|default:'Não informado' }}</dd>
+        </div>
+        <div>
+          <dt>Apelido</dt>
+          <dd>{{ member.apelido|default:'Não informado' }}</dd>
+        </div>
+        <div>
+          <dt>Sexo</dt>
+          <dd>{{ member.get_sexo_display }}</dd>
+        </div>
+        <div>
+          <dt>Nacionalidade 1</dt>
+          <dd>{{ member.nacionalidade_1|default:'Não informada' }}</dd>
+        </div>
+        <div>
+          <dt>Nacionalidade 2</dt>
+          <dd>{{ member.nacionalidade_2|default:'Não informada' }}</dd>
+        </div>
+        <div>
+          <dt>CEP</dt>
+          <dd>{{ member.cep|default:'Não informado' }}</dd>
+          {% if mapa_url %}
+          <dd>
+            <a href="{{ mapa_url }}" target="_blank" rel="noopener noreferrer">Ver CEP no mapa</a>
+          </dd>
+          {% endif %}
+        </div>
+        <div>
+          <dt>Endereço</dt>
+          <dd>
+            {% if member.endereco or member.numero %}
+              {{ member.endereco }}{% if member.endereco and member.numero %}, {% endif %}{{ member.numero }}
+            {% else %}
+              Não informado
+            {% endif %}
+          </dd>
+        </div>
+        <div>
+          <dt>Complemento</dt>
+          <dd>{{ member.complemento|default:'Não informado' }}</dd>
+        </div>
+        <div>
+          <dt>Bairro</dt>
+          <dd>{{ member.bairro|default:'Não informado' }}</dd>
+        </div>
+        <div>
+          <dt>Cidade</dt>
+          <dd>{{ member.cidade|default:'Não informado' }}</dd>
+        </div>
+        <div>
+          <dt>UF</dt>
+          <dd>{{ member.estado|default:'Não informado' }}</dd>
+        </div>
+      </dl>
+    </section>
+
+    {% with liderancas=member.lideranca_set.all %}
+    {% if liderancas %}
+    <section class="panel">
+      <div class="panel-head">
+        <div>
+          <h2>Vínculos de liderança</h2>
+          <p>Funções exercidas por este membro na igreja.</p>
+        </div>
+        <a class="table-action" href="{% url 'leadership' %}?q={{ member.nome|urlencode }}">
+          Ver liderança
+          <svg class="icon" aria-hidden="true"><use href="#i-arrow-right"></use></svg>
+        </a>
+      </div>
+
+      <div class="activity-list">
+        {% for item in liderancas %}
+        <div class="activity-item">
+          <span class="activity-icon" aria-hidden="true">
+            <svg class="icon"><use href="{% if item.tipo == 'Pastor' %}#i-book{% else %}#i-briefcase{% endif %}"></use></svg>
+          </span>
+          <span class="activity-body">
+            <strong>{{ item.cargo }}</strong>
+            <small>{{ item.get_tipo_display }} · desde {{ item.inicio|date:'d/m/Y' }}</small>
+          </span>
+          <span class="activity-meta">
+            <span class="badge{% if item.situacao == 'Inativo' %} off{% endif %}">{{ item.situacao }}</span>
+          </span>
+        </div>
+        {% endfor %}
+      </div>
+    </section>
+    {% endif %}
+    {% endwith %}
+  </div>
+</div>
+{% endblock %}

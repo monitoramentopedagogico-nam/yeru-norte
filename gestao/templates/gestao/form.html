@@ -1,0 +1,95 @@
+{% extends 'gestao/base.html' %}
+{% load static %}
+
+{% block content %}
+<section class="panel form-panel">
+  <form method="post" enctype="multipart/form-data">
+    {% csrf_token %}
+
+    {% if form.non_field_errors %}
+    <div class="alert alert-error" role="alert">{{ form.non_field_errors|striptags }}</div>
+    {% endif %}
+    {% if confirmar_duplicidade and request.FILES %}
+    <p>Selecione novamente a foto para incluí-la ao confirmar o cadastro.</p>
+    {% endif %}
+
+    {% for hidden in form.hidden_fields %}{{ hidden }}{% endfor %}
+
+    {% for field in form.visible_fields %}
+    {% if kind == 'membro' %}
+      {% if field.name == 'foto' %}<h2>Dados pessoais</h2>{% endif %}
+      {% if field.name == 'email' %}<h2>Contato e endereço</h2>{% endif %}
+      {% if field.name == 'ministerio' %}<h2>Histórico eclesiástico</h2>{% endif %}
+    {% endif %}
+    {% if kind == 'membro' and field.name == 'status_conversao' %}
+    <div class="membro-datas">
+    {% endif %}
+    <div class="form-field{% if field.errors %} has-error{% endif %}">
+      <label for="{{ field.id_for_label }}">
+        {{ field.label }}{% if field.field.required %}<span class="required" aria-hidden="true">*</span>{% endif %}
+      </label>
+      {{ field }}
+      {{ field.errors }}
+      {% if kind == 'lancamento' and field.name == 'fornecedor' %}
+      <small class="help"><a href="{% url 'create' 'fornecedor' %}" target="_blank" rel="noopener">Cadastrar prestador ou fornecedor em outra aba</a>. Reabra o lançamento após concluir o cadastro para atualizar a lista.</small>
+      {% endif %}
+      {% if field.help_text %}<small class="help">{{ field.help_text }}</small>{% endif %}
+      {% if field.name == 'comprovante' and record.comprovante %}
+      <small class="help"><a href="{% url 'comprovante_lancamento' record.pk %}">Baixar comprovante atual</a></small>
+      {% endif %}
+    </div>
+    {% if kind == 'membro' and field.name == 'data_batismo_espirito' %}
+    </div>
+    {% endif %}
+
+    {% if kind == 'membro' and field.name == 'foto' %}
+    <fieldset class="camera-box">
+      <legend><svg class="icon" aria-hidden="true"><use href="#i-camera"></use></svg> Fotografar membro</legend>
+      <p class="camera-help">Use a câmera do dispositivo ou envie uma imagem JPG, PNG ou WebP de até 5 MB.</p>
+
+      <div class="camera-actions">
+        <button type="button" id="camera-start" class="button">
+          <svg class="icon" aria-hidden="true"><use href="#i-camera"></use></svg>
+          Usar câmera
+        </button>
+        <button type="button" id="camera-capture" class="button" hidden>Capturar foto</button>
+        <button type="button" id="camera-stop" class="button" hidden>Fechar câmera</button>
+      </div>
+
+      <div class="camera-stage">
+        <video id="camera-video" autoplay playsinline muted hidden></video>
+        <img id="camera-preview" alt="Prévia da foto selecionada" hidden>
+      </div>
+
+      <p id="camera-status" role="status" aria-live="polite"></p>
+      <p id="camera-fallback" hidden>
+        Use a câmera do celular ou escolha uma imagem:
+        <input id="camera-native" type="file" accept="image/*" capture="user" aria-label="Fotografar com celular">
+      </p>
+      <small>A foto será gravada quando você clicar em “Salvar registro”.</small>
+    </fieldset>
+    <script src="{% static 'camera.js' %}" defer></script>
+    {% endif %}
+    {% endfor %}
+
+    <div class="form-actions">
+      <div>
+        {% if record %}
+        <a class="button negative" href="{% url 'delete' kind record.pk %}">
+          <svg class="icon" aria-hidden="true"><use href="#i-trash"></use></svg>
+          Excluir registro
+        </a>
+        {% endif %}
+      </div>
+      <div class="form-actions-buttons">
+        <a class="button" href="{% url target %}">Cancelar</a>
+        <button class="primary" type="submit"{% if confirmar_duplicidade %} name="confirmar_duplicidade" value="sim"{% endif %}>
+          <svg class="icon" aria-hidden="true"><use href="#i-check"></use></svg>
+          {% if confirmar_duplicidade %}Salvar mesmo assim{% else %}Salvar registro{% endif %}
+        </button>
+      </div>
+    </div>
+  </form>
+</section>
+{% if kind == 'lancamento' %}{{ form.media }}{% endif %}
+{% endblock %}

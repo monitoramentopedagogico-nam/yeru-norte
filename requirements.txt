@@ -1,0 +1,5 @@
+Django>=6.0.1,<6.1
+qrcode>=8.2,<9
+Pillow>=12.1,<13
+psycopg[binary]>=3.2,<4
+reportlab>=4.4.9,<5
