@@ -151,3 +151,20 @@ if not DEBUG:
     CSRF_COOKIE_SECURE = True
     if os.environ.get('DJANGO_BEHIND_HTTPS_PROXY') == '1':
         SECURE_PROXY_SSL_HEADER = ('HTTP_X_FORWARDED_PROTO', 'https')
+    LOGGING = {
+        'version': 1,
+        'disable_existing_loggers': False,
+        'handlers': {
+            'erros_contêiner': {
+                'class': 'logging.StreamHandler',
+                'level': 'ERROR',
+            },
+        },
+        'loggers': {
+            'django.request': {
+                'handlers': ['erros_contêiner'],
+                'level': 'ERROR',
+                'propagate': False,
+            },
+        },
+    }
