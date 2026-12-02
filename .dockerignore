@@ -1,0 +1,14 @@
+**
+!requirements.txt
+!manage.py
+!config/
+!config/**
+!gestao/
+!gestao/**
+!dist/
+!dist/**
+**/__pycache__/
+**/*.py[cod]
+**/.env
+**/.env.*
+config/database.local.json

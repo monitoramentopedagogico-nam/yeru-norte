@@ -91,6 +91,14 @@ Clique em **Emitir recibo** na linha da despesa. O recibo usa o nome e o documen
 
 ## Publicação
 
+### EasyPanel
+
+Na origem **GitHub**, selecione o repositório e a branch com o código, com caminho de compilação `/`. Use o builder **Dockerfile** com o caminho `Dockerfile`. Na configuração do domínio, aponte o proxy HTTPS para a porta interna `8000`.
+
+Na seção de ambiente da aplicação, configure `DJANGO_SECRET_KEY`, `DJANGO_ALLOWED_HOSTS`, `PUBLIC_BASE_URL`, `DJANGO_POSTGRES_DB`, `DJANGO_POSTGRES_USER`, `DJANGO_POSTGRES_HOST`, `DJANGO_POSTGRES_PORT` e `PGPASSWORD` (ou monte um arquivo de senhas e indique seu caminho em `DJANGO_POSTGRES_PASSFILE`). Para gerar uma chave, execute `python -c "import secrets; print(secrets.token_urlsafe(64))"`. O domínio em `DJANGO_ALLOWED_HOSTS` vai sem protocolo. Em `PUBLIC_BASE_URL`, informe a URL HTTPS completa.
+
+Monte volumes persistentes em `/app/media` e `/app/private_media` para preservar fotos, assinaturas e comprovantes nos próximos deploys. A imagem coleta os arquivos estáticos durante o build. No início do contêiner, o Django aplica as migrações e o Gunicorn inicia o serviço na porta `8000`.
+
 ## Carteirinha com QR Code
 
 Na lista de membros, clique em **Carteirinha** e depois em **Imprimir / Salvar PDF**, com escala de 100%. O QR Code contém um endereço assinado que consulta o cadastro atual sem exigir login. A consulta pública mostra o primeiro nome, as iniciais dos demais nomes e a situação da carteirinha. A matrícula e o nome completo ficam no documento emitido. Cadastros inativos são sinalizados. Cadastros excluídos deixam de ser reconhecidos.
