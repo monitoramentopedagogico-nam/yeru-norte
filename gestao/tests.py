@@ -61,12 +61,22 @@ class GestaoTests(TestCase):
             self.assertRedirects(self.client.post('/lancamento/novo/', dados), '/financeiro/')
             url = f'/financeiro/{Lancamento.objects.get().pk}/comprovante/'
             resposta = self.client.get(url)
+            self.assertTrue(resposta['Content-Disposition'].startswith('attachment'))
+            self.assertEqual(b''.join(resposta.streaming_content), arquivo)
+            resposta.close()
+            fechamento = self.client.get('/relatorios/financeiro/fechamento/', {'mes': '2026-11'})
+            self.assertContains(fechamento, f'{url}?visualizar=1')
+            resposta = self.client.get(url, {'visualizar': '1'})
+            self.assertEqual(resposta['Content-Type'], 'application/pdf')
+            self.assertTrue(resposta['Content-Disposition'].startswith('inline'))
+            self.assertEqual(resposta['X-Content-Type-Options'], 'nosniff')
             self.assertEqual(b''.join(resposta.streaming_content), arquivo)
             resposta.close()
             secretaria = get_user_model().objects.create_user(username='secretaria')
             secretaria.groups.add(Group.objects.get(name='Secretaria'))
             self.client.force_login(secretaria)
             self.assertEqual(self.client.get(url).status_code, 403)
+            self.assertEqual(self.client.get(url, {'visualizar': '1'}).status_code, 403)
 
     def test_avisa_duplicidade_e_busca_por_apelido_e_celular(self):
         self.client.force_login(self.user)

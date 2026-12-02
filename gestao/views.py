@@ -25,6 +25,7 @@ from .forms import MembroForm, LancamentoForm, ConfiguracaoCarteirinhaForm, Lide
 from .models import Membro, Lancamento, ConfiguracaoCarteirinha, Lideranca, Fornecedor, FechamentoFinanceiro, ExportacaoRegistrada
 from .relatorios import gerar_pdf_financeiro
 from .acesso import acesso_requerido, acessos, exigir_acesso
+from .comprovantes import tipo_comprovante
 from .fechamento import alterar_fechamento, conferir_mes_aberto, dados_lancamento, registrar_lancamento, trancar_meses
 
 
@@ -498,9 +499,15 @@ def comprovante_lancamento(request, pk):
     if not item.comprovante:
         raise Http404
     try:
-        resposta = FileResponse(item.comprovante.open('rb'), as_attachment=True)
+        arquivo = item.comprovante.open('rb')
     except FileNotFoundError:
         raise Http404
+    visualizar = request.GET.get('visualizar') == '1'
+    tipo = tipo_comprovante(arquivo) if visualizar else None
+    if visualizar and tipo is None:
+        arquivo.close()
+        return HttpResponse('Formato indisponível para visualização. Use a opção Baixar.', status=415)
+    resposta = FileResponse(arquivo, as_attachment=not visualizar, content_type=tipo)
     resposta['Cache-Control'] = 'private, no-store'
     resposta['X-Content-Type-Options'] = 'nosniff'
     return resposta

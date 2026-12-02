@@ -75,7 +75,14 @@
             <td>{{ item.descricao }}<br><small>{{ item.categoria }}</small></td>
             <td>{{ item.tipo }}</td>
             <td>R$ {{ item.valor|floatformat:2 }}</td>
-            <td>{% if item.comprovante %}<a href="{% url 'comprovante_lancamento' item.pk %}">Baixar</a>{% else %}—{% endif %}</td>
+            <td>
+              {% if item.comprovante %}
+              {% url 'comprovante_lancamento' item.pk as url_comprovante %}
+              <a href="{{ url_comprovante }}?visualizar=1" target="_blank" rel="noopener">Visualizar</a>
+              <span aria-hidden="true"> · </span>
+              <a href="{{ url_comprovante }}">Baixar</a>
+              {% else %}—{% endif %}
+            </td>
           </tr>
           {% empty %}
           <tr><td colspan="5" class="empty">Nenhum lançamento neste mês.</td></tr>

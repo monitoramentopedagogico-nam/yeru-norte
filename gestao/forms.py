@@ -3,6 +3,7 @@ from decimal import Decimal
 
 from django import forms
 from django.utils import timezone
+from .comprovantes import tipo_comprovante
 
 from .models import CategoriaFinanceira, Membro, Lancamento, ConfiguracaoCarteirinha, Lideranca, Fornecedor
 
@@ -180,8 +181,6 @@ class LancamentoForm(forms.ModelForm):
     def clean_comprovante(self):
         arquivo = self.files.get(self.add_prefix('comprovante'))
         if arquivo:
-            assinatura = arquivo.read(8)
-            arquivo.seek(0)
-            if arquivo.size > 5 * 1024 * 1024 or not assinatura.startswith((b'%PDF-', b'\xff\xd8\xff', b'\x89PNG\r\n\x1a\n')):
+            if arquivo.size > 5 * 1024 * 1024 or not tipo_comprovante(arquivo):
                 raise forms.ValidationError('Envie um comprovante em PDF, JPG ou PNG de até 5 MB.')
         return self.cleaned_data.get('comprovante')
