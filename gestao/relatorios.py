@@ -11,8 +11,10 @@ from reportlab.lib.pagesizes import A4
 from reportlab.lib.styles import ParagraphStyle
 from reportlab.lib.utils import ImageReader
 from reportlab.platypus import Image, KeepTogether, LongTable, Paragraph, SimpleDocTemplate, Spacer, Table, TableStyle
+from pypdf import PdfReader, PdfWriter
 
 from .models import Lancamento
+from .comprovantes import tipo_comprovante
 
 
 def moeda(valor):
@@ -146,3 +148,84 @@ def gerar_pdf_financeiro(referencia, lancamentos, fechamento=None, aprovacao=Non
     documento.build(conteudo, onFirstPage=numerar_pagina, onLaterPages=numerar_pagina)
     arquivo.seek(0)
     return arquivo
+
+
+def gerar_pdf_despesas_comprovantes(referencia, lancamentos):
+    """Gera um dossiê mensal com uma página de dados e o comprovante de cada despesa."""
+    saida = BytesIO()
+    escritor = PdfWriter()
+    marrom = colors.HexColor('#604925')
+    corpo = ParagraphStyle('DespesaCorpo', fontName='Helvetica', fontSize=10, leading=14)
+    titulo = ParagraphStyle('DespesaTitulo', parent=corpo, fontName='Helvetica-Bold', fontSize=17, leading=21)
+    legenda = ParagraphStyle('DespesaLegenda', parent=corpo, fontName='Helvetica-Bold', textColor=marrom)
+    mes = date_format(referencia, r'F \d\e Y').capitalize()
+
+    if not lancamentos:
+        pagina = BytesIO()
+        documento = SimpleDocTemplate(pagina, pagesize=A4, leftMargin=42, rightMargin=42, topMargin=42, bottomMargin=42)
+        documento.build([
+            Paragraph('Igreja Yerushalaim', legenda),
+            Paragraph(f'Despesas e comprovantes · {escape(mes)}', titulo),
+            Spacer(1, 18), Paragraph('Nenhuma despesa registrada neste mês.', corpo),
+        ])
+        pagina.seek(0)
+        escritor.append(PdfReader(pagina))
+
+    for lancamento in lancamentos:
+        pagina = BytesIO()
+        documento = SimpleDocTemplate(
+            pagina, pagesize=A4, leftMargin=42, rightMargin=42, topMargin=42, bottomMargin=42,
+            title=f'Despesas e comprovantes | {mes}', author='Igreja Yerushalaim',
+        )
+        dados = [
+            [Paragraph('Igreja Yerushalaim', legenda)],
+            [Paragraph(f'Despesas e comprovantes · {escape(mes)}', titulo)],
+            [Paragraph(f'Despesa nº {lancamento.pk}', legenda)],
+            [Paragraph(f'<b>Data:</b> {lancamento.data:%d/%m/%Y}', corpo)],
+            [Paragraph(f'<b>Descrição:</b> {escape(lancamento.descricao)}', corpo)],
+            [Paragraph(f'<b>Categoria:</b> {escape(lancamento.categoria)}', corpo)],
+            [Paragraph(f'<b>Valor:</b> {moeda(lancamento.valor)}', corpo)],
+        ]
+        favorecido = lancamento.fornecedor.nome if lancamento.fornecedor_id else lancamento.favorecido
+        documento_favorecido = lancamento.fornecedor.documento if lancamento.fornecedor_id else lancamento.documento_favorecido
+        dados.extend([
+            [Paragraph(f'<b>Favorecido:</b> {escape(favorecido or "—")}', corpo)],
+            [Paragraph(f'<b>CPF/CNPJ:</b> {escape(documento_favorecido or "—")}', corpo)],
+        ])
+        conteudo = [Table(dados, colWidths=[documento.width], style=[
+            ('VALIGN', (0, 0), (-1, -1), 'TOP'),
+            ('BOTTOMPADDING', (0, 0), (-1, -1), 7),
+            ('LINEBELOW', (0, 2), (-1, 2), 0.6, marrom),
+        ])]
+        tipo = None
+        bytes_comprovante = None
+        if lancamento.comprovante:
+            try:
+                with lancamento.comprovante.open('rb') as arquivo:
+                    bytes_comprovante = arquivo.read()
+                tipo = tipo_comprovante(BytesIO(bytes_comprovante))
+                if tipo in ('image/jpeg', 'image/png'):
+                    imagem = Image(BytesIO(bytes_comprovante))
+                    imagem._restrictSize(documento.width, A4[1] - 170)
+                    conteudo.extend([Spacer(1, 14), Paragraph('Comprovante', legenda), Spacer(1, 8), imagem])
+            except (FileNotFoundError, OSError):
+                tipo = 'ausente'
+        if not lancamento.comprovante:
+            conteudo.extend([Spacer(1, 18), Paragraph('Sem comprovante anexado.', corpo)])
+        elif tipo == 'ausente':
+            conteudo.extend([Spacer(1, 18), Paragraph('Arquivo do comprovante não encontrado no armazenamento.', corpo)])
+        elif tipo not in ('application/pdf', 'image/jpeg', 'image/png'):
+            conteudo.extend([Spacer(1, 18), Paragraph('Formato do comprovante não reconhecido.', corpo)])
+
+        documento.build(conteudo)
+        pagina.seek(0)
+        escritor.append(PdfReader(pagina))
+        if tipo == 'application/pdf' and bytes_comprovante:
+            try:
+                escritor.append(PdfReader(BytesIO(bytes_comprovante)))
+            except (OSError, ValueError):
+                pass
+
+    escritor.write(saida)
+    saida.seek(0)
+    return saida

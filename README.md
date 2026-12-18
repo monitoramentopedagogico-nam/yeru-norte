@@ -36,6 +36,8 @@ Um superusuário pode abrir **Administração → Usuários**, editar a conta e 
 
 Os acessos dos grupos se somam. A migração preserva o acesso das contas de equipe que já existiam por meio do grupo **Equipe existente**. Para restringir uma dessas contas, retire esse grupo e atribua o perfil correspondente. Superusuários mantêm acesso completo.
 
+Por segurança, a sessão de acesso expira após 30 minutos sem atividade. Cada requisição ao sistema renova esse prazo.
+
 Em **Administração → Exportações registradas**, superusuários podem consultar a conta, a data, o tipo de arquivo, a quantidade de registros e o mês de referência, quando houver. O histórico guarda se houve filtro e dispensa o conteúdo exportado e os termos de busca.
 
 ## Fechamento financeiro
@@ -43,6 +45,8 @@ Em **Administração → Exportações registradas**, superusuários podem consu
 Em **Financeiro → Fechamento mensal**, selecione um mês e confira os lançamentos com o caixa e o extrato bancário. A tesouraria pode anexar arquivos PDF, JPG ou PNG de até 5 MB aos lançamentos. Depois da conferência, confirme a caixa de seleção e envie o mês para revisão.
 
 A diretoria pode aprovar ou devolver o mês com uma justificativa. Durante a revisão e depois do fechamento, o sistema bloqueia alterações, inclusões e exclusões de lançamentos naquele mês. A diretoria pode reabrir um mês fechado com justificativa. O histórico registra responsáveis e mudanças. A DRE informa a situação do mês e, quando fechado, o responsável e a data da aprovação.
+
+No fechamento mensal, use **PDF de despesas com comprovantes** para baixar um arquivo imprimível com os dados de cada despesa e suas imagens ou páginas PDF anexadas. A exportação reúne somente as despesas do mês selecionado e exige acesso aos relatórios financeiros.
 
 ## Backup completo
 

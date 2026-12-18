@@ -19,6 +19,7 @@ urlpatterns = [
     path('relatorios/', views.reports, name='reports'),
     path('relatorios/financeiro/fechamento/', views.fechamento_financeiro, name='fechamento_financeiro'),
     path('relatorios/financeiro/pdf/', views.relatorio_financeiro_pdf, name='relatorio_financeiro_pdf'),
+    path('relatorios/financeiro/despesas-comprovantes-pdf/', views.relatorio_despesas_comprovantes_pdf, name='relatorio_despesas_comprovantes_pdf'),
     path('exportar/<str:kind>/', views.export_csv, name='export'),
     path('<str:kind>/novo/', views.edit, name='create'),
     path('<str:kind>/<int:pk>/editar/', views.edit, name='edit'),

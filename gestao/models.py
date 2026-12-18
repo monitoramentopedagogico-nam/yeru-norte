@@ -157,6 +157,7 @@ class ExportacaoRegistrada(models.Model):
         LIDERANCA = 'lideranca', 'Liderança · CSV'
         FINANCEIRO = 'financeiro', 'Financeiro · CSV'
         DRE = 'dre', 'DRE · PDF'
+        DESPESAS_PDF = 'despesas_pdf', 'Despesas e comprovantes · PDF'
 
     usuario = models.ForeignKey(settings.AUTH_USER_MODEL, null=True, on_delete=models.SET_NULL)
     data = models.DateTimeField('data e hora', auto_now_add=True)

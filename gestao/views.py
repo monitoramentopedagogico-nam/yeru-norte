@@ -23,7 +23,7 @@ from django.shortcuts import get_object_or_404, redirect, render
 from django.utils import timezone
 from .forms import MembroForm, LancamentoForm, ConfiguracaoCarteirinhaForm, LiderancaForm, ReciboDespesaForm, FornecedorForm
 from .models import Membro, Lancamento, ConfiguracaoCarteirinha, Lideranca, Fornecedor, FechamentoFinanceiro, ExportacaoRegistrada
-from .relatorios import gerar_pdf_financeiro
+from .relatorios import gerar_pdf_financeiro, gerar_pdf_despesas_comprovantes
 from .acesso import acesso_requerido, acessos, exigir_acesso
 from .comprovantes import tipo_comprovante
 from .fechamento import alterar_fechamento, conferir_mes_aberto, dados_lancamento, registrar_lancamento, trancar_meses
@@ -539,6 +539,27 @@ def relatorio_financeiro_pdf(request):
     ExportacaoRegistrada.objects.create(
         usuario=request.user, tipo=ExportacaoRegistrada.Tipo.DRE, mes=referencia,
         quantidade=len(lancamentos), filtrada=True,
+    )
+    return response
+
+
+@acesso_requerido('relatorio_financeiro')
+def relatorio_despesas_comprovantes_pdf(request):
+    mes = request.GET.get('mes', timezone.localdate().isoformat()[:7])
+    referencia = mes_referencia(mes)
+    if referencia is None:
+        return HttpResponseBadRequest('Informe um mês de referência válido.')
+    despesas = list(
+        lancamentos_do_mes(referencia).filter(tipo='Despesa').select_related('fornecedor').order_by('data', 'pk')
+    )
+    response = FileResponse(
+        gerar_pdf_despesas_comprovantes(referencia, despesas),
+        as_attachment=True, filename=f'despesas-comprovantes-{mes}.pdf', content_type='application/pdf',
+    )
+    response['Cache-Control'] = 'private, no-store'
+    ExportacaoRegistrada.objects.create(
+        usuario=request.user, tipo=ExportacaoRegistrada.Tipo.DESPESAS_PDF, mes=referencia,
+        quantidade=len(despesas), filtrada=True,
     )
     return response
 

@@ -4,6 +4,7 @@
 
 {% block action %}
 <a class="button" href="{% url 'relatorio_financeiro_pdf' %}?mes={{ mes }}">Baixar DRE em PDF</a>
+<a class="button" href="{% url 'relatorio_despesas_comprovantes_pdf' %}?mes={{ mes }}">PDF de despesas com comprovantes</a>
 {% endblock %}
 
 {% block content %}
