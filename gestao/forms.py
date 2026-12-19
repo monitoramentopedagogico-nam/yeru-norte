@@ -134,7 +134,17 @@ class ConfiguracaoIgrejaForm(forms.ModelForm):
 
     class Meta:
         model = ConfiguracaoIgreja
-        fields = ['endereco', 'cnpj', 'email']
+        fields = ['endereco', 'numero', 'cidade', 'cep', 'cnpj', 'email']
+        widgets = {'cep': forms.TextInput(attrs={'inputmode': 'numeric', 'maxlength': '9', 'placeholder': '00000-000'})}
+
+    def clean_cep(self):
+        cep = self.cleaned_data.get('cep', '').strip()
+        digits = re.sub(r'\D', '', cep)
+        if not digits:
+            return ''
+        if len(digits) != 8:
+            raise forms.ValidationError('Informe um CEP com 8 dígitos.')
+        return f'{digits[:5]}-{digits[5:]}'
 
     def clean_cnpj(self):
         cnpj = self.cleaned_data['cnpj']

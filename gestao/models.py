@@ -236,6 +236,9 @@ class ConfiguracaoCarteirinha(models.Model):
 
 class ConfiguracaoIgreja(models.Model):
     endereco = models.CharField('endereço', max_length=250, blank=True)
+    numero = models.CharField('número', max_length=20, blank=True)
+    cidade = models.CharField('cidade', max_length=100, blank=True)
+    cep = models.CharField('CEP', max_length=9, blank=True)
     cnpj = models.CharField('CNPJ', max_length=18, blank=True)
     email = models.EmailField('e-mail', blank=True)
 
