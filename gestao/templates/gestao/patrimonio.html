@@ -1,0 +1,50 @@
+{% extends 'gestao/base.html' %}
+
+{% block subtitle %}Cadastre, localize e acompanhe os bens da igreja.{% endblock %}
+
+{% block action %}
+<a class="primary button" href="{% url 'create' 'patrimonio' %}">
+  <svg class="icon" aria-hidden="true"><use href="#i-plus"></use></svg>
+  Cadastrar bem
+</a>
+{% endblock %}
+
+{% block content %}
+<div class="stats">
+  <article class="stat featured"><div class="stat-top"><small>Bens cadastrados</small><span class="symbol"><svg class="icon" aria-hidden="true"><use href="#i-briefcase"></use></svg></span></div><strong>{{ total }}</strong><em>Registros patrimoniais</em></article>
+  <article class="stat"><div class="stat-top"><small>Em uso</small><span class="symbol"><svg class="icon" aria-hidden="true"><use href="#i-check"></use></svg></span></div><strong>{{ em_uso }}</strong><em>Bens em utilização</em></article>
+  <article class="stat"><div class="stat-top"><small>Em manutenção</small><span class="symbol"><svg class="icon" aria-hidden="true"><use href="#i-settings"></use></svg></span></div><strong>{{ manutencao }}</strong><em>Bens que precisam de reparo</em></article>
+</div>
+
+<section class="panel">
+  <div class="panel-head"><div><h2>Patrimônio da igreja</h2><p>Consulte os bens, sua localização e situação atual.</p></div></div>
+  <form class="filters" method="get">
+    <div class="search-field"><svg class="icon" aria-hidden="true"><use href="#i-search"></use></svg><input name="q" value="{{ q }}" placeholder="Código, nome, categoria, local ou responsável" aria-label="Pesquisar patrimônio"></div>
+    <select name="situacao" aria-label="Filtrar por situação">
+      <option value="">Todas as situações</option>
+      {% for valor, rotulo in situacoes %}<option value="{{ valor }}" {% if situacao == valor %}selected{% endif %}>{{ rotulo }}</option>{% endfor %}
+    </select>
+    <button class="primary" type="submit"><svg class="icon" aria-hidden="true"><use href="#i-filter"></use></svg>Filtrar</button>
+    {% if q or situacao %}<a class="button" href="{% url 'patrimonio' %}">Limpar</a>{% endif %}
+  </form>
+  <div class="table-wrap">
+    <table aria-label="Patrimônio da igreja">
+      <thead><tr><th>Código / bem</th><th>Categoria</th><th>Quantidade</th><th>Localização / responsável</th><th>Valor de aquisição</th><th>Situação</th><th><span class="sr-only">Ações</span></th></tr></thead>
+      <tbody>
+        {% for item in page_obj %}
+        <tr>
+          <td><b>{{ item.codigo|default:'Sem código' }}</b><br>{{ item.nome }}{% if item.descricao %}<br><small>{{ item.descricao|truncatechars:90 }}</small>{% endif %}</td>
+          <td>{{ item.categoria|default:'—' }}</td>
+          <td>{{ item.quantidade }}</td>
+          <td>{{ item.localizacao|default:'—' }}{% if item.responsavel %}<br><small>{{ item.responsavel }}</small>{% endif %}</td>
+          <td>{% if item.valor_aquisicao != None %}R$ {{ item.valor_aquisicao|floatformat:2 }}{% else %}—{% endif %}</td>
+          <td><span class="badge{% if item.situacao == 'Baixado' %} off{% endif %}">{{ item.get_situacao_display }}</span></td>
+          <td><div class="table-actions"><a class="table-action" href="{% url 'etiqueta_patrimonio' item.pk %}"><svg class="icon" aria-hidden="true"><use href="#i-card"></use></svg>Etiqueta QR</a><a class="table-action" href="{% url 'edit' 'patrimonio' item.pk %}"><svg class="icon" aria-hidden="true"><use href="#i-edit"></use></svg>Editar</a><a class="table-action danger" href="{% url 'delete' 'patrimonio' item.pk %}"><svg class="icon" aria-hidden="true"><use href="#i-trash"></use></svg>Excluir</a></div></td>
+        </tr>
+        {% empty %}<tr><td colspan="7" class="empty">Nenhum bem encontrado. Cadastre o primeiro bem ou ajuste os filtros.</td></tr>{% endfor %}
+      </tbody>
+    </table>
+  </div>
+  <div class="panel-foot"><span>{{ page_obj.paginator.count }} bem(ns) encontrado(s)</span>{% include 'gestao/_pagination.html' %}</div>
+</section>
+{% endblock %}

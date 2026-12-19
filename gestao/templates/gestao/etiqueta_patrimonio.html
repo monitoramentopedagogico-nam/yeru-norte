@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Etiqueta patrimonial · Igreja Yerushalaim</title>
+  <style>
+    * { box-sizing: border-box; }
+    body { margin: 0; padding: 24px; background: #f5f2ed; color: #292521; font: 14px/1.4 Arial, sans-serif; }
+    .acoes { display: flex; gap: 10px; justify-content: center; margin: 0 auto 20px; }
+    .acoes a, .acoes button { padding: 10px 15px; border: 1px solid #d6c9b8; border-radius: 8px; background: #fff; color: #51422e; font: inherit; text-decoration: none; cursor: pointer; }
+    .etiqueta { display: flex; align-items: center; gap: 4mm; width: 70mm; min-height: 45mm; margin: auto; padding: 3mm; border: 1px solid #b9a98f; border-radius: 2mm; background: #fff; }
+    .dados { min-width: 0; flex: 1; }
+    .igreja { margin-bottom: 2mm; color: #715631; font-size: 7pt; font-weight: 700; }
+    h1 { margin: 0 0 1.5mm; font-size: 11pt; overflow-wrap: anywhere; }
+    .codigo { color: #453e35; font-size: 8pt; font-weight: 700; }
+    .instrucao { margin: 2mm 0 0; color: #655b4f; font-size: 6.5pt; }
+    .qr { display: block; width: 24mm; height: 24mm; flex: 0 0 24mm; }
+    @media print {
+      @page { size: 80mm 55mm; margin: 5mm; }
+      body { padding: 0; background: #fff; }
+      .acoes { display: none; }
+      .etiqueta { width: 70mm; min-height: 45mm; margin: 0; border: 0.3mm solid #777; border-radius: 0; }
+    }
+  </style>
+</head>
+<body>
+  <nav class="acoes" aria-label="Ações da etiqueta">
+    <a href="{% url 'patrimonio' %}">Voltar ao patrimônio</a>
+    <button type="button" onclick="window.print()">Imprimir etiqueta</button>
+  </nav>
+  <main class="etiqueta">
+    <section class="dados">
+      <div class="igreja">IGREJA YERUSHALAIM · PATRIMÔNIO</div>
+      <h1>{{ item.nome }}</h1>
+      <div class="codigo">Código: {{ item.codigo|default:item.pk }}</div>
+      <p class="instrucao">Escaneie o QR Code para validar este bem.</p>
+    </section>
+    <img class="qr" src="data:image/svg+xml;base64,{{ qr }}" alt="QR Code para validar {{ item.nome }}">
+  </main>
+</body>
+</html>

@@ -7,8 +7,8 @@ from django.utils.cache import add_never_cache_headers
 
 PERFIS = {
     'Secretaria': {'membros', 'lideranca'},
-    'Tesouraria': {'financeiro', 'relatorio_financeiro'},
-    'Diretoria': {'relatorio_financeiro', 'aprovar_fechamento'},
+    'Tesouraria': {'financeiro', 'relatorio_financeiro', 'patrimonio'},
+    'Diretoria': {'relatorio_financeiro', 'aprovar_fechamento', 'patrimonio'},
     'Administração': {'geral'},
     'Equipe existente': {'geral'},
 }
@@ -28,16 +28,17 @@ def acessos(request):
         if usuario.is_superuser:
             permissoes.add('geral')
         if 'geral' in permissoes:
-            permissoes.update({'membros', 'lideranca', 'financeiro', 'relatorio_financeiro'})
+            permissoes.update({'membros', 'lideranca', 'financeiro', 'relatorio_financeiro', 'patrimonio'})
 
     request._acessos_gestao = {
         'geral': 'geral' in permissoes,
         'membros': 'membros' in permissoes,
         'lideranca': 'lideranca' in permissoes,
         'financeiro': 'financeiro' in permissoes,
+        'patrimonio': 'patrimonio' in permissoes,
         'relatorio_financeiro': 'relatorio_financeiro' in permissoes,
         'aprovar_fechamento': bool(permissoes & {'geral', 'aprovar_fechamento'}),
-        'busca': bool(permissoes & {'membros', 'lideranca', 'financeiro'}),
+        'busca': bool(permissoes & {'membros', 'lideranca', 'financeiro', 'patrimonio'}),
         'perfil': ' · '.join(sorted(grupos)),
     }
     return request._acessos_gestao

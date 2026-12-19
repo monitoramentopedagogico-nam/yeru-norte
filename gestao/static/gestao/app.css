@@ -1352,6 +1352,31 @@ select {
   margin-top: auto;
 }
 
+.report-card form {
+  width: 100%;
+  min-width: 0;
+}
+
+.report-card form .form-field input {
+  width: 100%;
+  min-width: 0;
+}
+
+.report-card form .form-actions-buttons {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  width: 100%;
+  margin-left: 0;
+}
+
+.report-card form .form-actions-buttons > * {
+  width: 100%;
+  min-width: 0;
+  white-space: normal;
+  line-height: 1.35;
+}
+
 .notice {
   display: flex;
   align-items: flex-start;

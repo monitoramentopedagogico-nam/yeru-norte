@@ -22,7 +22,7 @@
 </section>
 
 {% if q %}
-  {% if membros or liderancas or lancamentos %}
+  {% if membros or liderancas or lancamentos or patrimonios %}
   <div class="search-results">
     {% if membros %}
     <section class="panel">
@@ -119,6 +119,22 @@
         </a>
         {% endfor %}
       </div>
+    </section>
+    {% endif %}
+
+    {% if patrimonios %}
+    <section class="panel">
+      <div class="panel-head"><div><h2>Patrimônio</h2><p>{{ patrimonios_total }} resultado(s) encontrado(s).</p></div></div>
+      <div class="activity-list">
+        {% for item in patrimonios %}
+        <a class="activity-item" href="{% url 'edit' 'patrimonio' item.pk %}">
+          <span class="activity-icon" aria-hidden="true"><svg class="icon"><use href="#i-briefcase"></use></svg></span>
+          <span class="activity-body"><strong>{{ item.nome }}</strong><small>{{ item.codigo|default:'Sem código' }} · {{ item.categoria|default:'Sem categoria' }} · {{ item.localizacao|default:'Sem localização' }}</small></span>
+          <span class="activity-meta"><span class="badge">{{ item.get_situacao_display }}</span></span>
+        </a>
+        {% endfor %}
+      </div>
+      {% if patrimonios_total > 20 %}<div class="panel-foot"><a class="table-action" href="{% url 'patrimonio' %}?q={{ q|urlencode }}">Ver todos</a></div>{% endif %}
     </section>
     {% endif %}
   </div>

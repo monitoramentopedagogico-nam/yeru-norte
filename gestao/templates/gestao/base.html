@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#292929">
   <title>{% block title %}{{ title|default:"Gestão" }}{% endblock %} · Igreja Yerushalaim</title>
-  <link rel="stylesheet" href="{% static 'gestao/app.css' %}?v=datas-membro">
+  <link rel="stylesheet" href="{% static 'gestao/app.css' %}?v=relatorios-responsivos">
   {% block extra_head %}{% endblock %}
 </head>
 <body>
@@ -37,6 +37,12 @@
         <a href="{% url 'leadership' %}" class="{% if page == 'leadership' %}is-active{% endif %}"{% if page == 'leadership' %} aria-current="page"{% endif %}>
           <svg class="icon" aria-hidden="true"><use href="#i-user-check"></use></svg>
           <span>Liderança</span>
+        </a>
+        {% endif %}
+        {% if acesso.patrimonio %}
+        <a href="{% url 'patrimonio' %}" class="{% if page == 'patrimonio' %}is-active{% endif %}"{% if page == 'patrimonio' %} aria-current="page"{% endif %}>
+          <svg class="icon" aria-hidden="true"><use href="#i-briefcase"></use></svg>
+          <span>Patrimônio</span>
         </a>
         {% endif %}
         {% if acesso.financeiro %}

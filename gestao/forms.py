@@ -5,7 +5,7 @@ from django import forms
 from django.utils import timezone
 from .comprovantes import tipo_comprovante
 
-from .models import CategoriaFinanceira, Membro, Lancamento, ConfiguracaoCarteirinha, Lideranca, Fornecedor
+from .models import CategoriaFinanceira, Membro, Lancamento, ConfiguracaoCarteirinha, Lideranca, Fornecedor, Patrimonio
 
 
 class TipoLiderancaInput(forms.TextInput):
@@ -127,6 +127,23 @@ class FornecedorForm(forms.ModelForm):
     class Meta:
         model = Fornecedor
         fields = ['nome', 'documento']
+
+
+class PatrimonioForm(ImageUploadMixin, forms.ModelForm):
+    class Meta:
+        model = Patrimonio
+        fields = [
+            'codigo', 'nome', 'foto', 'categoria', 'descricao', 'quantidade', 'data_aquisicao',
+            'valor_aquisicao', 'localizacao', 'responsavel', 'situacao', 'observacoes',
+        ]
+        widgets = {
+            'data_aquisicao': forms.DateInput(format='%Y-%m-%d', attrs={'type': 'date'}),
+            'foto': forms.ClearableFileInput(attrs={'accept': 'image/jpeg,image/png,image/webp'}),
+            'descricao': forms.Textarea(attrs={'rows': 3, 'style': 'width:100%'}),
+            'observacoes': forms.Textarea(attrs={'rows': 3, 'style': 'width:100%'}),
+            'quantidade': forms.NumberInput(attrs={'min': '1', 'step': '1'}),
+            'valor_aquisicao': forms.NumberInput(attrs={'min': '0', 'step': '0.01'}),
+        }
 
 
 class LancamentoForm(forms.ModelForm):

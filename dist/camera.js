@@ -4,7 +4,8 @@
   const input = document.getElementById(caixa.dataset.cameraInput);
   if (!input) return;
   const comprovante = caixa.dataset.cameraAlvo === 'comprovante';
-  const campo = comprovante ? 'Comprovante' : 'Foto';
+  const patrimonio = caixa.dataset.cameraKind === 'patrimonio';
+  const campo = comprovante ? 'Comprovante' : patrimonio ? 'Foto do bem' : 'Foto';
   const el = name => caixa.querySelector('#camera-' + name);
   const start = el('start'), capture = el('capture'), close = el('stop');
   const video = el('video'), preview = el('preview'), status = el('status');
@@ -26,7 +27,7 @@
     const file = input.files[0];
     const imagem = file && file.type.startsWith('image/');
     showPreview(imagem ? file : null);
-    const mensagem = comprovante ? 'Comprovante selecionado.' : 'Foto selecionada.';
+    const mensagem = comprovante ? 'Comprovante selecionado.' : patrimonio ? 'Foto do bem selecionada.' : 'Foto selecionada.';
     status.textContent = file ? mensagem + ' Clique em “Salvar registro” para gravar.' : '';
   }
   function selectFile(file) {
@@ -49,7 +50,7 @@
     try {
       const acquired = await navigator.mediaDevices.getUserMedia({
         video: {
-          facingMode: comprovante ? 'environment' : 'user',
+          facingMode: comprovante || patrimonio ? 'environment' : 'user',
           width: {ideal: comprovante ? 1920 : 1280},
           height: {ideal: comprovante ? 1440 : 960},
         },
@@ -59,7 +60,7 @@
       stream = acquired; video.srcObject = stream; video.hidden = false; await video.play();
       if (attempt !== generation) return;
       capture.hidden = false;
-      status.textContent = comprovante ? 'Enquadre o comprovante e clique em “Capturar foto”.' : 'Enquadre o rosto e clique em “Capturar foto”.';
+      status.textContent = comprovante ? 'Enquadre o comprovante e clique em “Capturar foto”.' : patrimonio ? 'Enquadre o bem e clique em “Capturar foto”.' : 'Enquadre o rosto e clique em “Capturar foto”.';
     } catch (error) {
       if (attempt !== generation) return;
       stop(); el('fallback').hidden = false;
@@ -77,7 +78,7 @@
     canvas.toBlob(blob => {
       capture.disabled = false; if (attempt !== generation) return;
       if (!blob) { status.textContent = 'Não foi possível capturar. Tente novamente.'; return; }
-      const nome = comprovante ? 'comprovante-camera.jpg' : 'foto-membro.jpg';
+      const nome = comprovante ? 'comprovante-camera.jpg' : patrimonio ? 'foto-patrimonio.jpg' : 'foto-membro.jpg';
       selectFile(new File([blob], nome, {type: 'image/jpeg'})); stop();
     }, 'image/jpeg', 0.9);
   });

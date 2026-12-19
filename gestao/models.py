@@ -73,6 +73,39 @@ class Fornecedor(models.Model):
         return f'{self.nome} ({self.documento})'
 
 
+class Patrimonio(models.Model):
+    class Situacao(models.TextChoices):
+        EM_USO = 'Em uso', 'Em uso'
+        MANUTENCAO = 'Em manutenção', 'Em manutenção'
+        BAIXADO = 'Baixado', 'Baixado'
+
+    codigo = models.CharField('código patrimonial', max_length=50, blank=True)
+    nome = models.CharField('nome do bem', max_length=180)
+    foto = models.ImageField('foto do bem', upload_to='patrimonio/', blank=True)
+    categoria = models.CharField('categoria', max_length=80, blank=True)
+    descricao = models.TextField('descrição', blank=True)
+    quantidade = models.PositiveIntegerField(default=1, validators=[MinValueValidator(1)])
+    data_aquisicao = models.DateField('data de aquisição', null=True, blank=True)
+    valor_aquisicao = models.DecimalField(
+        'valor de aquisição', max_digits=12, decimal_places=2, null=True, blank=True,
+        validators=[MinValueValidator(Decimal('0'))],
+    )
+    localizacao = models.CharField('localização', max_length=150, blank=True)
+    responsavel = models.CharField('responsável', max_length=180, blank=True)
+    situacao = models.CharField(max_length=20, choices=Situacao.choices, default=Situacao.EM_USO)
+    observacoes = models.TextField('observações', blank=True)
+    criado_em = models.DateTimeField(auto_now_add=True)
+    atualizado_em = models.DateTimeField(auto_now=True)
+
+    class Meta:
+        ordering = ['nome', 'pk']
+        verbose_name = 'bem patrimonial'
+        verbose_name_plural = 'patrimônio da igreja'
+
+    def __str__(self):
+        return f'{self.codigo} · {self.nome}' if self.codigo else self.nome
+
+
 class CategoriaFinanceira(models.Model):
     nome = models.CharField(max_length=80, unique=True)
     ativa = models.BooleanField(default=True)
@@ -158,6 +191,7 @@ class ExportacaoRegistrada(models.Model):
         FINANCEIRO = 'financeiro', 'Financeiro · CSV'
         DRE = 'dre', 'DRE · PDF'
         DESPESAS_PDF = 'despesas_pdf', 'Despesas e comprovantes · PDF'
+        PATRIMONIO = 'patrimonio', 'Patrimônio · CSV'
 
     usuario = models.ForeignKey(settings.AUTH_USER_MODEL, null=True, on_delete=models.SET_NULL)
     data = models.DateTimeField('data e hora', auto_now_add=True)

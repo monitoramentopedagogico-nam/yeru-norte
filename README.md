@@ -40,6 +40,14 @@ Por segurança, a sessão de acesso expira após 30 minutos sem atividade. Cada 
 
 Em **Administração → Exportações registradas**, superusuários podem consultar a conta, a data, o tipo de arquivo, a quantidade de registros e o mês de referência, quando houver. O histórico guarda se houve filtro e dispensa o conteúdo exportado e os termos de busca.
 
+## Patrimônio da igreja
+
+Em **Patrimônio**, cadastre os bens da igreja com código patrimonial, foto capturada pela câmera ou enviada como arquivo, categoria, quantidade, data e valor de aquisição, localização, responsável, situação e observações. As fotos aceitam JPG, PNG ou WebP de até 5 MB. A Tesouraria, a Diretoria e a Administração podem cadastrar, pesquisar, editar e excluir os registros.
+
+Ao salvar um bem, o sistema abre uma etiqueta imprimível com QR Code assinado. A leitura valida o cadastro e mostra somente o código, o nome, a categoria e a situação atual. Configure `PUBLIC_BASE_URL` com o domínio público para que os QR Codes impressos abram corretamente em celulares.
+
+Em **Relatórios → Patrimônio**, abra o cadastro ou baixe os registros em CSV.
+
 ## Fechamento financeiro
 
 Em **Financeiro → Fechamento mensal**, selecione um mês e confira os lançamentos com o caixa e o extrato bancário. A tesouraria pode anexar arquivos PDF, JPG ou PNG de até 5 MB aos lançamentos. Depois da conferência, confirme a caixa de seleção e envie o mês para revisão.

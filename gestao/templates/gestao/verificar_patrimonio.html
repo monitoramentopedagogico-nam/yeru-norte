@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex,nofollow">
+  <title>Validação patrimonial · Igreja Yerushalaim</title>
+  <style>
+    * { box-sizing: border-box; }
+    body { margin: 0; min-height: 100vh; display: grid; place-items: center; padding: 24px; background: #f5f2ed; color: #292521; font: 15px/1.5 Arial, sans-serif; }
+    main { width: min(100%, 520px); padding: 28px; border: 1px solid #e7ded1; border-radius: 16px; background: #fff; box-shadow: 0 16px 40px rgba(41, 41, 41, .08); }
+    .igreja { color: #715631; font-size: 12px; font-weight: 700; letter-spacing: .04em; }
+    h1 { margin: 8px 0 18px; font-size: 24px; }
+    .status { display: inline-block; padding: 5px 10px; border-radius: 20px; background: #edf5ef; color: #237457; font-weight: 700; }
+    dl { display: grid; grid-template-columns: max-content 1fr; gap: 8px 14px; margin: 20px 0 0; }
+    dt { color: #655b4f; } dd { margin: 0; font-weight: 600; overflow-wrap: anywhere; }
+    .invalido { color: #8f332e; }
+  </style>
+</head>
+<body>
+  <main>
+    <div class="igreja">IGREJA YERUSHALAIM</div>
+    {% if item %}
+    <h1>Patrimônio validado</h1>
+    <span class="status">{{ item.get_situacao_display }}</span>
+    <dl>
+      <dt>Código</dt><dd>{{ item.codigo|default:item.pk }}</dd>
+      <dt>Bem</dt><dd>{{ item.nome }}</dd>
+      {% if item.categoria %}<dt>Categoria</dt><dd>{{ item.categoria }}</dd>{% endif %}
+    </dl>
+    {% else %}
+    <h1 class="invalido">QR Code inválido</h1>
+    <p>Este código não corresponde a um bem cadastrado no patrimônio da igreja.</p>
+    {% endif %}
+  </main>
+</body>
+</html>

@@ -21,8 +21,8 @@ from django.db.models.deletion import ProtectedError
 from django.http import FileResponse, Http404, HttpResponse, HttpResponseBadRequest
 from django.shortcuts import get_object_or_404, redirect, render
 from django.utils import timezone
-from .forms import MembroForm, LancamentoForm, ConfiguracaoCarteirinhaForm, LiderancaForm, ReciboDespesaForm, FornecedorForm
-from .models import Membro, Lancamento, ConfiguracaoCarteirinha, Lideranca, Fornecedor, FechamentoFinanceiro, ExportacaoRegistrada
+from .forms import MembroForm, LancamentoForm, ConfiguracaoCarteirinhaForm, LiderancaForm, ReciboDespesaForm, FornecedorForm, PatrimonioForm
+from .models import Membro, Lancamento, ConfiguracaoCarteirinha, Lideranca, Fornecedor, Patrimonio, FechamentoFinanceiro, ExportacaoRegistrada
 from .relatorios import gerar_pdf_financeiro, gerar_pdf_despesas_comprovantes
 from .acesso import acesso_requerido, acessos, exigir_acesso
 from .comprovantes import tipo_comprovante
@@ -31,16 +31,17 @@ from .fechamento import alterar_fechamento, conferir_mes_aberto, dados_lancament
 
 AREAS_POR_CADASTRO = {
     'membro': 'membros', 'lideranca': 'lideranca',
-    'lancamento': 'financeiro', 'fornecedor': 'financeiro',
+    'lancamento': 'financeiro', 'fornecedor': 'financeiro', 'patrimonio': 'patrimonio',
 }
 
 
-@acesso_requerido('geral', 'membros', 'financeiro', 'relatorio_financeiro')
+@acesso_requerido('geral', 'membros', 'financeiro', 'relatorio_financeiro', 'patrimonio')
 def dashboard(request):
     acesso = acessos(request)
     if not acesso['geral']:
         for area, destino in (
             ('membros', 'members'), ('financeiro', 'finance'), ('relatorio_financeiro', 'reports'),
+            ('patrimonio', 'patrimonio'),
         ):
             if acesso[area]:
                 return redirect(destino)
@@ -161,6 +162,12 @@ def search(request):
     if query and acesso['financeiro']:
         finance = Lancamento.objects.filter(Q(descricao__icontains=query) | Q(categoria__icontains=query))
         context.update(lancamentos=finance[:20], lancamentos_total=finance.count())
+    if query and acesso['patrimonio']:
+        patrimonio = Patrimonio.objects.filter(
+            Q(codigo__icontains=query) | Q(nome__icontains=query) | Q(categoria__icontains=query)
+            | Q(descricao__icontains=query) | Q(localizacao__icontains=query) | Q(responsavel__icontains=query)
+        )
+        context.update(patrimonios=patrimonio[:20], patrimonios_total=patrimonio.count())
     return render(request, 'gestao/search.html', context)
 
 
@@ -334,6 +341,8 @@ def finance(request):
 
 
 def definition(kind):
+    if kind == 'patrimonio':
+        return Patrimonio, PatrimonioForm, 'patrimonio'
     if kind == 'fornecedor':
         return Fornecedor, FornecedorForm, 'fornecedores'
     if kind == 'lideranca':
@@ -360,7 +369,7 @@ def membro_possivelmente_duplicado(form, instance):
     return bool(criterios) and Membro.objects.filter(criterios).exclude(pk=form.instance.pk).exists()
 
 
-@acesso_requerido('membros', 'lideranca', 'financeiro')
+@acesso_requerido('membros', 'lideranca', 'financeiro', 'patrimonio')
 @transaction.atomic
 def edit(request, kind, pk=None):
     model, form_class, target = definition(kind)
@@ -390,10 +399,12 @@ def edit(request, kind, pk=None):
             if kind == 'lancamento':
                 registrar_lancamento(fechamentos, request.user, item.pk, antes, dados_lancamento(item))
             messages.success(request, 'Registro salvo com sucesso.')
+            if kind == 'patrimonio':
+                return redirect('etiqueta_patrimonio', pk=item.pk)
             return redirect(target)
     label = {
         'membro': 'membro', 'lancamento': 'lançamento', 'lideranca': 'cadastro de liderança',
-        'fornecedor': 'cadastro de prestador ou fornecedor',
+        'fornecedor': 'cadastro de prestador ou fornecedor', 'patrimonio': 'bem patrimonial',
     }[kind]
     return render(request, 'gestao/form.html', {
         'form': form, 'title': ('Editar ' if pk else 'Novo ') + label, 'page': target, 'target': target,
@@ -418,6 +429,60 @@ def leadership(request):
     return render(request, 'gestao/leadership.html', {'title': 'Liderança', 'page': 'leadership', 'records': page_obj, 'page_obj': page_obj, 'q': q, 'tipo': tipo, 'tipos': tipos.items(), 'situacao': situacao, 'diretores': Lideranca.objects.filter(tipo='Diretor', situacao='Ativo').count(), 'pastores': Lideranca.objects.filter(tipo='Pastor', situacao='Ativo').count()})
 
 
+@acesso_requerido('patrimonio')
+def patrimonio(request):
+    registros = Patrimonio.objects.all()
+    q = request.GET.get('q', '').strip()
+    situacao = request.GET.get('situacao', '')
+    if q:
+        registros = registros.filter(
+            Q(codigo__icontains=q) | Q(nome__icontains=q) | Q(categoria__icontains=q)
+            | Q(descricao__icontains=q) | Q(localizacao__icontains=q) | Q(responsavel__icontains=q)
+        )
+    if situacao in Patrimonio.Situacao.values:
+        registros = registros.filter(situacao=situacao)
+    page_obj = Paginator(registros, 20).get_page(request.GET.get('page'))
+    return render(request, 'gestao/patrimonio.html', {
+        'title': 'Patrimônio da igreja', 'page': 'patrimonio', 'page_obj': page_obj,
+        'q': q, 'situacao': situacao, 'situacoes': Patrimonio.Situacao.choices,
+        'total': Patrimonio.objects.count(),
+        'em_uso': Patrimonio.objects.filter(situacao=Patrimonio.Situacao.EM_USO).count(),
+        'manutencao': Patrimonio.objects.filter(situacao=Patrimonio.Situacao.MANUTENCAO).count(),
+    })
+
+
+@acesso_requerido('patrimonio')
+def etiqueta_patrimonio(request, pk):
+    item = get_object_or_404(Patrimonio, pk=pk)
+    token = signing.dumps(item.pk, salt='church-asset')
+    path = reverse('verificar_patrimonio', args=[token])
+    url = settings.PUBLIC_BASE_URL + path if settings.PUBLIC_BASE_URL else request.build_absolute_uri(path)
+    qr_code = qrcode.make(url, image_factory=qrcode.image.svg.SvgPathImage, box_size=8, border=4)
+    saida = BytesIO()
+    qr_code.save(saida)
+    response = render(request, 'gestao/etiqueta_patrimonio.html', {
+        'item': item, 'qr': base64.b64encode(saida.getvalue()).decode('ascii'), 'url_validacao': url,
+    })
+    response['Cache-Control'] = 'private, no-store'
+    return response
+
+
+def verificar_patrimonio(request, token):
+    item = None
+    try:
+        identificador = signing.loads(token, salt='church-asset')
+        item = Patrimonio.objects.only('codigo', 'nome', 'categoria', 'situacao').filter(pk=identificador).first()
+    except (signing.BadSignature, ValidationError, ValueError, TypeError):
+        pass
+    response = render(
+        request, 'gestao/verificar_patrimonio.html', {'item': item}, status=200 if item else 404,
+    )
+    response['Cache-Control'] = 'no-store'
+    response['X-Robots-Tag'] = 'noindex, nofollow'
+    response['Referrer-Policy'] = 'no-referrer'
+    return response
+
+
 @acesso_requerido('financeiro')
 def fornecedores(request):
     page_obj = Paginator(Fornecedor.objects.all(), 20).get_page(request.GET.get('page'))
@@ -426,7 +491,7 @@ def fornecedores(request):
     })
 
 
-@acesso_requerido('membros', 'lideranca', 'financeiro')
+@acesso_requerido('membros', 'lideranca', 'financeiro', 'patrimonio')
 @transaction.atomic
 def delete(request, kind, pk):
     model, _, target = definition(kind)
@@ -513,7 +578,7 @@ def comprovante_lancamento(request, pk):
     return resposta
 
 
-@acesso_requerido('membros', 'lideranca', 'relatorio_financeiro')
+@acesso_requerido('membros', 'lideranca', 'relatorio_financeiro', 'patrimonio')
 def reports(request):
     return render(request, 'gestao/reports.html', {
         'title': 'Relatórios', 'page': 'reports', 'mes_atual': timezone.localdate().isoformat()[:7],
@@ -564,7 +629,7 @@ def relatorio_despesas_comprovantes_pdf(request):
     return response
 
 
-@acesso_requerido('membros', 'lideranca', 'relatorio_financeiro')
+@acesso_requerido('membros', 'lideranca', 'relatorio_financeiro', 'patrimonio')
 def export_csv(request, kind):
     if kind == 'fornecedor':
         raise Http404
@@ -589,7 +654,7 @@ def export_csv(request, kind):
         if situacao in ['Ativo', 'Inativo']:
             records = records.filter(situacao=situacao)
             filtrada = True
-    else:
+    elif kind == 'lideranca':
         records = Lideranca.objects.all()
         tipo = request.GET.get('tipo', '')
         if q:
@@ -600,8 +665,19 @@ def export_csv(request, kind):
         if situacao in ['Ativo', 'Inativo']:
             records = records.filter(situacao=situacao)
             filtrada = True
+    elif kind == 'patrimonio':
+        records = Patrimonio.objects.all()
+        if q:
+            records = records.filter(
+                Q(codigo__icontains=q) | Q(nome__icontains=q) | Q(categoria__icontains=q)
+                | Q(descricao__icontains=q) | Q(localizacao__icontains=q) | Q(responsavel__icontains=q)
+            )
+        if situacao in Patrimonio.Situacao.values:
+            records = records.filter(situacao=situacao)
+            filtrada = True
     response = HttpResponse(content_type='text/csv; charset=utf-8')
-    response['Content-Disposition'] = f'attachment; filename="{kind}s.csv"'
+    nome_arquivo = 'patrimonio.csv' if kind == 'patrimonio' else f'{kind}s.csv'
+    response['Content-Disposition'] = f'attachment; filename="{nome_arquivo}"'
     response.write('\ufeff')
     writer = csv.writer(response, delimiter=';')
     writer.writerow([f.verbose_name for f in fields])
@@ -614,7 +690,10 @@ def export_csv(request, kind):
         writer.writerow(row)
     tipos = ExportacaoRegistrada.Tipo
     ExportacaoRegistrada.objects.create(
-        usuario=request.user, tipo={'membro': tipos.MEMBROS, 'lideranca': tipos.LIDERANCA, 'lancamento': tipos.FINANCEIRO}[kind],
+        usuario=request.user, tipo={
+            'membro': tipos.MEMBROS, 'lideranca': tipos.LIDERANCA,
+            'lancamento': tipos.FINANCEIRO, 'patrimonio': tipos.PATRIMONIO,
+        }[kind],
         mes=referencia, quantidade=quantidade, filtrada=filtrada,
     )
     return response

@@ -2,6 +2,19 @@
 
 {% block content %}
 <div class="report-grid">
+  {% if acesso.patrimonio %}
+  <section class="panel report-card">
+    <span class="symbol"><svg class="icon" aria-hidden="true"><use href="#i-briefcase"></use></svg></span>
+    <h2>Patrimônio</h2>
+    <p>Consulte os bens cadastrados, sua localização, situação e valor de aquisição.</p>
+    <a class="button" href="{% url 'patrimonio' %}">Abrir cadastro</a>
+    <a class="button" href="{% url 'export' 'patrimonio' %}">
+      <svg class="icon" aria-hidden="true"><use href="#i-download"></use></svg>
+      Baixar CSV
+    </a>
+  </section>
+  {% endif %}
+
   {% if acesso.membros %}
   <section class="panel report-card">
     <span class="symbol"><svg class="icon" aria-hidden="true"><use href="#i-users"></use></svg></span>
@@ -50,5 +63,6 @@
     </a>
   </section>
   {% endif %}
+
 </div>
 {% endblock %}
