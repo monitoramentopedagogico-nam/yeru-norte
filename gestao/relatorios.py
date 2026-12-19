@@ -156,17 +156,30 @@ def gerar_pdf_despesas_comprovantes(referencia, lancamentos):
     escritor = PdfWriter()
     marrom = colors.HexColor('#604925')
     corpo = ParagraphStyle('DespesaCorpo', fontName='Helvetica', fontSize=10, leading=14)
-    titulo = ParagraphStyle('DespesaTitulo', parent=corpo, fontName='Helvetica-Bold', fontSize=17, leading=21)
-    legenda = ParagraphStyle('DespesaLegenda', parent=corpo, fontName='Helvetica-Bold', textColor=marrom)
+    titulo = ParagraphStyle('DespesaTitulo', parent=corpo, fontName='Helvetica-Bold', fontSize=19, leading=24)
+    legenda = ParagraphStyle('DespesaLegenda', parent=corpo, textColor=marrom, fontSize=11, leading=16)
     mes = date_format(referencia, r'F \d\e Y').capitalize()
+    logo = finders.find('gestao/logo-recibo.jpg')
+    largura_logo, altura_logo = ImageReader(logo).getSize()
+    escala_logo = 58 / max(largura_logo, altura_logo)
+
+    def cabecalho(documento):
+        identificacao = [
+            Paragraph('Igreja Yerushalaim', legenda),
+            Paragraph(f'Despesas e comprovantes · {escape(mes)}', titulo),
+        ]
+        return Table([[
+            Image(logo, width=largura_logo * escala_logo, height=altura_logo * escala_logo),
+            identificacao,
+        ]], colWidths=[76, documento.width - 76], style=[
+            ('VALIGN', (0, 0), (-1, -1), 'MIDDLE'),
+        ])
 
     if not lancamentos:
         pagina = BytesIO()
         documento = SimpleDocTemplate(pagina, pagesize=A4, leftMargin=42, rightMargin=42, topMargin=42, bottomMargin=42)
         documento.build([
-            Paragraph('Igreja Yerushalaim', legenda),
-            Paragraph(f'Despesas e comprovantes · {escape(mes)}', titulo),
-            Spacer(1, 18), Paragraph('Nenhuma despesa registrada neste mês.', corpo),
+            cabecalho(documento), Spacer(1, 18), Paragraph('Nenhuma despesa registrada neste mês.', corpo),
         ])
         pagina.seek(0)
         escritor.append(PdfReader(pagina))
@@ -178,8 +191,6 @@ def gerar_pdf_despesas_comprovantes(referencia, lancamentos):
             title=f'Despesas e comprovantes | {mes}', author='Igreja Yerushalaim',
         )
         dados = [
-            [Paragraph('Igreja Yerushalaim', legenda)],
-            [Paragraph(f'Despesas e comprovantes · {escape(mes)}', titulo)],
             [Paragraph(f'Despesa nº {lancamento.pk}', legenda)],
             [Paragraph(f'<b>Data:</b> {lancamento.data:%d/%m/%Y}', corpo)],
             [Paragraph(f'<b>Descrição:</b> {escape(lancamento.descricao)}', corpo)],
@@ -192,7 +203,7 @@ def gerar_pdf_despesas_comprovantes(referencia, lancamentos):
             [Paragraph(f'<b>Favorecido:</b> {escape(favorecido or "—")}', corpo)],
             [Paragraph(f'<b>CPF/CNPJ:</b> {escape(documento_favorecido or "—")}', corpo)],
         ])
-        conteudo = [Table(dados, colWidths=[documento.width], style=[
+        conteudo = [cabecalho(documento), Spacer(1, 18), Table(dados, colWidths=[documento.width], style=[
             ('VALIGN', (0, 0), (-1, -1), 'TOP'),
             ('BOTTOMPADDING', (0, 0), (-1, -1), 7),
             ('LINEBELOW', (0, 2), (-1, 2), 0.6, marrom),
