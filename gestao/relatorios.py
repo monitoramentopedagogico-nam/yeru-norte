@@ -7,6 +7,7 @@ from django.contrib.staticfiles import finders
 from django.utils.formats import date_format, number_format
 from django.utils import timezone
 from reportlab.lib import colors
+from reportlab.lib.enums import TA_CENTER
 from reportlab.lib.pagesizes import A4
 from reportlab.lib.styles import ParagraphStyle
 from reportlab.lib.utils import ImageReader
@@ -69,25 +70,26 @@ def gerar_pdf_financeiro(referencia, lancamentos, fechamento=None, aprovacao=Non
     )
     titulo = ParagraphStyle('Título', parent=corpo, fontName='Helvetica-Bold', fontSize=19, leading=24)
     subtitulo = ParagraphStyle('Subtítulo', parent=corpo, textColor=marrom, fontSize=11, leading=16)
+    titulo_centralizado = ParagraphStyle('TituloRelatorioCentralizado', parent=titulo, alignment=TA_CENTER)
+    subtitulo_centralizado = ParagraphStyle('SubtituloRelatorioCentralizado', parent=subtitulo, alignment=TA_CENTER)
 
     logo = finders.find('gestao/logo-recibo.jpg')
     largura, altura = ImageReader(logo).getSize()
-    escala = 58 / max(largura, altura)
+    escala = 42 / max(largura, altura)
     identificacao = [Paragraph('Igreja Yerushalaim', subtitulo)]
     identificacao.extend(Paragraph(linha, dados_igreja_style) for linha in dados_cadastrais_igreja())
-    identificacao.extend([
-        Spacer(1, 7),
-        Paragraph('Demonstra\u00e7\u00e3o do Resultado (DRE)', titulo),
-        Paragraph('M\u00eas de refer\u00eancia: ' + date_format(referencia, r'F \d\e Y').capitalize(), subtitulo),
-        Paragraph('Situa\u00e7\u00e3o: ' + (fechamento.get_situacao_display() if fechamento else 'Aberto'), subtitulo),
-    ])
+    cabecalho_igreja = Table([[
+        Image(logo, width=largura * escala, height=altura * escala), identificacao,
+    ]], colWidths=[76, documento.width - 76], style=[('VALIGN', (0, 0), (-1, -1), 'MIDDLE')])
+    relatorio = [
+        Paragraph('Demonstra\u00e7\u00e3o do Resultado (DRE)', titulo_centralizado),
+        Paragraph('M\u00eas de refer\u00eancia: ' + date_format(referencia, r'F \d\e Y').capitalize(), subtitulo_centralizado),
+        Paragraph('Situa\u00e7\u00e3o: ' + (fechamento.get_situacao_display() if fechamento else 'Aberto'), subtitulo_centralizado),
+    ]
     if aprovacao:
         nome = aprovacao.usuario.get_full_name() or aprovacao.usuario.get_username() if aprovacao.usuario else 'Conta removida'
         data = timezone.localtime(aprovacao.data).strftime('%d/%m/%Y')
-        identificacao.append(Paragraph(f'Aprovado por {escape(nome)} em {data}', subtitulo))
-    cabecalho = Table([[
-        Image(logo, width=largura * escala, height=altura * escala), identificacao,
-    ]], colWidths=[76, documento.width - 76], style=[('VALIGN', (0, 0), (-1, -1), 'MIDDLE')])
+        relatorio.append(Paragraph(f'Aprovado por {escape(nome)} em {data}', subtitulo_centralizado))
 
     receitas, despesas = apurar_resultado(lancamentos)
     total_receitas = sum(receitas.values(), Decimal('0'))
@@ -140,7 +142,7 @@ def gerar_pdf_financeiro(referencia, lancamentos, fechamento=None, aprovacao=Non
         ('NOSPLIT', (0, len(linhas) - 2), (-1, len(linhas) - 1)),
     ])
     conteudo = [
-        cabecalho, Spacer(1, 18),
+        cabecalho_igreja, Spacer(1, 8), *relatorio, Spacer(1, 8),
         LongTable(linhas, colWidths=[documento.width - 132, 132], repeatRows=1, style=TableStyle(estilo)),
     ]
     if not receitas and not despesas:
@@ -180,19 +182,16 @@ def gerar_pdf_despesas_comprovantes(referencia, lancamentos):
         'DadosIgrejaDespesas', parent=corpo, fontSize=8, leading=10, textColor=colors.HexColor('#625542'),
     )
     titulo = ParagraphStyle('DespesaTitulo', parent=corpo, fontName='Helvetica-Bold', fontSize=19, leading=24)
+    titulo_centralizado = ParagraphStyle('TituloDespesasCentralizado', parent=titulo, alignment=TA_CENTER)
     legenda = ParagraphStyle('DespesaLegenda', parent=corpo, textColor=marrom, fontSize=11, leading=16)
     mes = date_format(referencia, r'F \d\e Y').capitalize()
     logo = finders.find('gestao/logo-recibo.jpg')
     largura_logo, altura_logo = ImageReader(logo).getSize()
-    escala_logo = 58 / max(largura_logo, altura_logo)
+    escala_logo = 42 / max(largura_logo, altura_logo)
 
     def cabecalho(documento):
         identificacao = [Paragraph('Igreja Yerushalaim', legenda)]
         identificacao.extend(Paragraph(linha, dados_igreja_style) for linha in dados_cadastrais_igreja())
-        identificacao.extend([
-            Spacer(1, 7),
-            Paragraph(f'Despesas e comprovantes \u00b7 {escape(mes)}', titulo),
-        ])
         return Table([[
             Image(logo, width=largura_logo * escala_logo, height=altura_logo * escala_logo),
             identificacao,
@@ -200,11 +199,14 @@ def gerar_pdf_despesas_comprovantes(referencia, lancamentos):
             ('VALIGN', (0, 0), (-1, -1), 'MIDDLE'),
         ])
 
+    def titulo_relatorio():
+        return [Spacer(1, 4), Paragraph(f'Despesas e comprovantes \u00b7 {escape(mes)}', titulo_centralizado)]
+
     if not lancamentos:
         pagina = BytesIO()
         documento = SimpleDocTemplate(pagina, pagesize=A4, leftMargin=42, rightMargin=42, topMargin=42, bottomMargin=42)
         documento.build([
-            cabecalho(documento), Spacer(1, 18), Paragraph('Nenhuma despesa registrada neste mês.', corpo),
+            cabecalho(documento), *titulo_relatorio(), Spacer(1, 8), Paragraph('Nenhuma despesa registrada neste mês.', corpo),
         ])
         pagina.seek(0)
         escritor.append(PdfReader(pagina))
@@ -228,7 +230,7 @@ def gerar_pdf_despesas_comprovantes(referencia, lancamentos):
             [Paragraph(f'<b>Favorecido:</b> {escape(favorecido or "—")}', corpo)],
             [Paragraph(f'<b>CPF/CNPJ:</b> {escape(documento_favorecido or "—")}', corpo)],
         ])
-        conteudo = [cabecalho(documento), Spacer(1, 18), Table(dados, colWidths=[documento.width], style=[
+        conteudo = [cabecalho(documento), *titulo_relatorio(), Spacer(1, 8), Table(dados, colWidths=[documento.width], style=[
             ('VALIGN', (0, 0), (-1, -1), 'TOP'),
             ('BOTTOMPADDING', (0, 0), (-1, -1), 7),
             ('LINEBELOW', (0, 2), (-1, 2), 0.6, marrom),
