@@ -5,7 +5,7 @@ from django import forms
 from django.utils import timezone
 from .comprovantes import tipo_comprovante
 
-from .models import CategoriaFinanceira, Membro, Lancamento, ConfiguracaoCarteirinha, Lideranca, Fornecedor, Patrimonio
+from .models import CategoriaFinanceira, Membro, Lancamento, ConfiguracaoCarteirinha, ConfiguracaoIgreja, Lideranca, Fornecedor, Patrimonio
 
 
 class TipoLiderancaInput(forms.TextInput):
@@ -127,6 +127,20 @@ class FornecedorForm(forms.ModelForm):
     class Meta:
         model = Fornecedor
         fields = ['nome', 'documento']
+
+
+class ConfiguracaoIgrejaForm(forms.ModelForm):
+    cnpj = DocumentoFiscalField(label='CNPJ', max_length=18, required=False)
+
+    class Meta:
+        model = ConfiguracaoIgreja
+        fields = ['endereco', 'cnpj', 'email']
+
+    def clean_cnpj(self):
+        cnpj = self.cleaned_data['cnpj']
+        if cnpj and '/' not in cnpj:
+            raise forms.ValidationError('Informe um CNPJ válido.')
+        return cnpj
 
 
 class PatrimonioForm(ImageUploadMixin, forms.ModelForm):

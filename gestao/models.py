@@ -234,6 +234,19 @@ class ConfiguracaoCarteirinha(models.Model):
         return 'Configuração da carteirinha'
 
 
+class ConfiguracaoIgreja(models.Model):
+    endereco = models.CharField('endereço', max_length=250, blank=True)
+    cnpj = models.CharField('CNPJ', max_length=18, blank=True)
+    email = models.EmailField('e-mail', blank=True)
+
+    class Meta:
+        verbose_name = 'dados da igreja'
+        verbose_name_plural = 'dados da igreja'
+
+    def __str__(self):
+        return self.cnpj or self.email or 'Dados da Igreja Yerushalaim'
+
+
 class Lideranca(models.Model):
     TIPOS_PADRAO = {'Diretor': 'Diretor(a)', 'Pastor': 'Pastor(a)'}
 

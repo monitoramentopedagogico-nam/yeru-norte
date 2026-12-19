@@ -3,8 +3,8 @@ from django.core.exceptions import ValidationError
 from django.db import transaction
 from django.shortcuts import redirect
 from .fechamento import conferir_mes_aberto, dados_lancamento, registrar_lancamento
-from .forms import FornecedorForm, LancamentoForm, LiderancaForm, MembroForm, PatrimonioForm
-from .models import CategoriaFinanceira, ExportacaoRegistrada, Fornecedor, Lancamento, Lideranca, Membro, Patrimonio
+from .forms import ConfiguracaoIgrejaForm, FornecedorForm, LancamentoForm, LiderancaForm, MembroForm, PatrimonioForm
+from .models import CategoriaFinanceira, ConfiguracaoIgreja, ExportacaoRegistrada, Fornecedor, Lancamento, Lideranca, Membro, Patrimonio
 
 admin.site.site_header = 'Igreja Yerushalaim'
 admin.site.site_title = 'Yerushalaim'
@@ -18,6 +18,25 @@ class MembroAdmin(admin.ModelAdmin):
 @admin.register(Lideranca)
 class LiderancaAdmin(admin.ModelAdmin):
     form = LiderancaForm
+
+
+@admin.register(ConfiguracaoIgreja)
+class ConfiguracaoIgrejaAdmin(admin.ModelAdmin):
+    form = ConfiguracaoIgrejaForm
+    fields = ('endereco', 'cnpj', 'email')
+    list_display = ('endereco', 'cnpj', 'email')
+
+    def changelist_view(self, request, extra_context=None):
+        configuracao = self.model.objects.order_by('pk').first()
+        if configuracao:
+            return redirect('admin:gestao_configuracaoigreja_change', configuracao.pk)
+        return redirect('admin:gestao_configuracaoigreja_add')
+
+    def has_add_permission(self, request):
+        return not self.model.objects.exists() and super().has_add_permission(request)
+
+    def has_delete_permission(self, request, obj=None):
+        return False
 
 
 @admin.register(Patrimonio)
