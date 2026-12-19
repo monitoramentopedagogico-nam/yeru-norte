@@ -27,7 +27,13 @@ def dados_cadastrais_igreja():
         return []
     endereco = ' '.join(parte for parte in (igreja.endereco, igreja.numero) if parte)
     cidade = ' · '.join(parte for parte in (igreja.cep, igreja.cidade) if parte)
-    return [escape(linha) for linha in (endereco, cidade, igreja.cnpj, igreja.email) if linha]
+    linhas = (
+        ('Endereço', endereco),
+        ('CEP / Cidade', cidade),
+        ('CNPJ', igreja.cnpj),
+        ('E-mail', igreja.email),
+    )
+    return [f'<b>{rotulo}:</b> {escape(valor)}' for rotulo, valor in linhas if valor]
 
 
 def apurar_resultado(lancamentos):
@@ -58,6 +64,9 @@ def gerar_pdf_financeiro(referencia, lancamentos, fechamento=None, aprovacao=Non
     bege = colors.HexColor('#F3EBDD')
     linha = colors.HexColor('#E2D7C5')
     corpo = ParagraphStyle('Corpo', fontName='Helvetica', fontSize=9, leading=12)
+    dados_igreja_style = ParagraphStyle(
+        'DadosIgrejaDRE', parent=corpo, fontSize=8, leading=10, textColor=colors.HexColor('#625542'),
+    )
     titulo = ParagraphStyle('Título', parent=corpo, fontName='Helvetica-Bold', fontSize=19, leading=24)
     subtitulo = ParagraphStyle('Subtítulo', parent=corpo, textColor=marrom, fontSize=11, leading=16)
 
@@ -70,7 +79,8 @@ def gerar_pdf_financeiro(referencia, lancamentos, fechamento=None, aprovacao=Non
         Paragraph('Mês de referência: ' + date_format(referencia, r'F \d\e Y').capitalize(), subtitulo),
         Paragraph('Situação: ' + (fechamento.get_situacao_display() if fechamento else 'Aberto'), subtitulo),
     ]
-    identificacao.extend(Paragraph(linha, corpo) for linha in dados_cadastrais_igreja())
+    identificacao.append(Spacer(1, 3))
+    identificacao.extend(Paragraph(linha, dados_igreja_style) for linha in dados_cadastrais_igreja())
     if aprovacao:
         nome = aprovacao.usuario.get_full_name() or aprovacao.usuario.get_username() if aprovacao.usuario else 'Conta removida'
         data = timezone.localtime(aprovacao.data).strftime('%d/%m/%Y')
@@ -166,6 +176,9 @@ def gerar_pdf_despesas_comprovantes(referencia, lancamentos):
     escritor = PdfWriter()
     marrom = colors.HexColor('#604925')
     corpo = ParagraphStyle('DespesaCorpo', fontName='Helvetica', fontSize=10, leading=14)
+    dados_igreja_style = ParagraphStyle(
+        'DadosIgrejaDespesas', parent=corpo, fontSize=8, leading=10, textColor=colors.HexColor('#625542'),
+    )
     titulo = ParagraphStyle('DespesaTitulo', parent=corpo, fontName='Helvetica-Bold', fontSize=19, leading=24)
     legenda = ParagraphStyle('DespesaLegenda', parent=corpo, textColor=marrom, fontSize=11, leading=16)
     mes = date_format(referencia, r'F \d\e Y').capitalize()
@@ -178,7 +191,8 @@ def gerar_pdf_despesas_comprovantes(referencia, lancamentos):
             Paragraph('Igreja Yerushalaim', legenda),
             Paragraph(f'Despesas e comprovantes · {escape(mes)}', titulo),
         ]
-        identificacao.extend(Paragraph(linha, corpo) for linha in dados_cadastrais_igreja())
+        identificacao.append(Spacer(1, 3))
+        identificacao.extend(Paragraph(linha, dados_igreja_style) for linha in dados_cadastrais_igreja())
         return Table([[
             Image(logo, width=largura_logo * escala_logo, height=altura_logo * escala_logo),
             identificacao,
