@@ -22,7 +22,7 @@ from django.http import FileResponse, Http404, HttpResponse, HttpResponseBadRequ
 from django.shortcuts import get_object_or_404, redirect, render
 from django.utils import timezone
 from .forms import MembroForm, LancamentoForm, ConfiguracaoCarteirinhaForm, LiderancaForm, ReciboDespesaForm, FornecedorForm, PatrimonioForm
-from .models import Membro, Lancamento, ConfiguracaoCarteirinha, Lideranca, Fornecedor, Patrimonio, FechamentoFinanceiro, ExportacaoRegistrada
+from .models import Membro, Lancamento, ConfiguracaoCarteirinha, ConfiguracaoIgreja, Lideranca, Fornecedor, Patrimonio, FechamentoFinanceiro, ExportacaoRegistrada
 from .relatorios import gerar_pdf_financeiro, gerar_pdf_despesas_comprovantes
 from .acesso import acesso_requerido, acessos, exigir_acesso
 from .comprovantes import tipo_comprovante
@@ -190,6 +190,7 @@ def membership_card(request, pk):
         'qr': base64.b64encode(output.getvalue()).decode('ascii'),
         'local_url': url.startswith(('http://127.0.0.1', 'http://localhost')),
         'nome_pastor': nome_pastor,
+        'igreja': ConfiguracaoIgreja.objects.order_by('pk').first(),
     })
     response['Cache-Control'] = 'no-store'
     return response
@@ -448,6 +449,7 @@ def patrimonio(request):
         'total': Patrimonio.objects.count(),
         'em_uso': Patrimonio.objects.filter(situacao=Patrimonio.Situacao.EM_USO).count(),
         'manutencao': Patrimonio.objects.filter(situacao=Patrimonio.Situacao.MANUTENCAO).count(),
+        'igreja': ConfiguracaoIgreja.objects.order_by('pk').first(),
     })
 
 
@@ -475,7 +477,9 @@ def verificar_patrimonio(request, token):
     except (signing.BadSignature, ValidationError, ValueError, TypeError):
         pass
     response = render(
-        request, 'gestao/verificar_patrimonio.html', {'item': item}, status=200 if item else 404,
+        request, 'gestao/verificar_patrimonio.html', {
+            'item': item, 'igreja': ConfiguracaoIgreja.objects.order_by('pk').first(),
+        }, status=200 if item else 404,
     )
     response['Cache-Control'] = 'no-store'
     response['X-Robots-Tag'] = 'noindex, nofollow'
@@ -582,6 +586,7 @@ def comprovante_lancamento(request, pk):
 def reports(request):
     return render(request, 'gestao/reports.html', {
         'title': 'Relatórios', 'page': 'reports', 'mes_atual': timezone.localdate().isoformat()[:7],
+        'igreja': ConfiguracaoIgreja.objects.order_by('pk').first(),
     })
 
 

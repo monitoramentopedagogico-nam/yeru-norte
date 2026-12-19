@@ -18,6 +18,7 @@
 
 <section class="panel">
   <div class="panel-head"><div><h2>Patrimônio da igreja</h2><p>Consulte os bens, sua localização e situação atual.</p></div></div>
+  {% if igreja %}<div class="notice" style="margin:16px 22px"><div><strong>Dados da igreja</strong>{{ igreja.endereco }}{% if igreja.numero %}, {{ igreja.numero }}{% endif %}{% if igreja.cep or igreja.cidade %} · {{ igreja.cep }} {{ igreja.cidade }}{% endif %}{% if igreja.cnpj %}<br>CNPJ: {{ igreja.cnpj }}{% endif %}{% if igreja.email %}<br>{{ igreja.email }}{% endif %}</div></div>{% endif %}
   <form class="filters" method="get">
     <div class="search-field"><svg class="icon" aria-hidden="true"><use href="#i-search"></use></svg><input name="q" value="{{ q }}" placeholder="Código, nome, categoria, local ou responsável" aria-label="Pesquisar patrimônio"></div>
     <select name="situacao" aria-label="Filtrar por situação">

@@ -13,12 +13,21 @@ from reportlab.lib.utils import ImageReader
 from reportlab.platypus import Image, KeepTogether, LongTable, Paragraph, SimpleDocTemplate, Spacer, Table, TableStyle
 from pypdf import PdfReader, PdfWriter
 
-from .models import Lancamento
+from .models import ConfiguracaoIgreja, Lancamento
 from .comprovantes import tipo_comprovante
 
 
 def moeda(valor):
     return 'R$ ' + number_format(valor, decimal_pos=2, force_grouping=True)
+
+
+def dados_cadastrais_igreja():
+    igreja = ConfiguracaoIgreja.objects.order_by('pk').first()
+    if not igreja:
+        return []
+    endereco = ' '.join(parte for parte in (igreja.endereco, igreja.numero) if parte)
+    cidade = ' · '.join(parte for parte in (igreja.cep, igreja.cidade) if parte)
+    return [escape(linha) for linha in (endereco, cidade, igreja.cnpj, igreja.email) if linha]
 
 
 def apurar_resultado(lancamentos):
@@ -61,6 +70,7 @@ def gerar_pdf_financeiro(referencia, lancamentos, fechamento=None, aprovacao=Non
         Paragraph('Mês de referência: ' + date_format(referencia, r'F \d\e Y').capitalize(), subtitulo),
         Paragraph('Situação: ' + (fechamento.get_situacao_display() if fechamento else 'Aberto'), subtitulo),
     ]
+    identificacao.extend(Paragraph(linha, corpo) for linha in dados_cadastrais_igreja())
     if aprovacao:
         nome = aprovacao.usuario.get_full_name() or aprovacao.usuario.get_username() if aprovacao.usuario else 'Conta removida'
         data = timezone.localtime(aprovacao.data).strftime('%d/%m/%Y')
@@ -168,6 +178,7 @@ def gerar_pdf_despesas_comprovantes(referencia, lancamentos):
             Paragraph('Igreja Yerushalaim', legenda),
             Paragraph(f'Despesas e comprovantes · {escape(mes)}', titulo),
         ]
+        identificacao.extend(Paragraph(linha, corpo) for linha in dados_cadastrais_igreja())
         return Table([[
             Image(logo, width=largura_logo * escala_logo, height=altura_logo * escala_logo),
             identificacao,

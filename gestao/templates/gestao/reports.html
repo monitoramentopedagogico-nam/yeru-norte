@@ -1,6 +1,7 @@
 {% extends 'gestao/base.html' %}
 
 {% block content %}
+{% if igreja %}<div class="notice" style="margin-bottom:18px"><div><strong>Dados da igreja</strong>{{ igreja.endereco }}{% if igreja.numero %}, {{ igreja.numero }}{% endif %}{% if igreja.cep or igreja.cidade %} · {{ igreja.cep }} {{ igreja.cidade }}{% endif %}{% if igreja.cnpj %}<br>CNPJ: {{ igreja.cnpj }}{% endif %}{% if igreja.email %}<br>{{ igreja.email }}{% endif %}</div></div>{% endif %}
 <div class="report-grid">
   {% if acesso.patrimonio %}
   <section class="panel report-card">

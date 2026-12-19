@@ -28,6 +28,14 @@
       <dt>Bem</dt><dd>{{ item.nome }}</dd>
       {% if item.categoria %}<dt>Categoria</dt><dd>{{ item.categoria }}</dd>{% endif %}
     </dl>
+    {% if igreja.endereco or igreja.numero or igreja.cidade or igreja.cep or igreja.cnpj or igreja.email %}
+    <dl>
+      {% if igreja.endereco or igreja.numero %}<dt>Igreja</dt><dd>{{ igreja.endereco }}{% if igreja.numero %}, {{ igreja.numero }}{% endif %}</dd>{% endif %}
+      {% if igreja.cep or igreja.cidade %}<dt>Local</dt><dd>{{ igreja.cep }} {{ igreja.cidade }}</dd>{% endif %}
+      {% if igreja.cnpj %}<dt>CNPJ</dt><dd>{{ igreja.cnpj }}</dd>{% endif %}
+      {% if igreja.email %}<dt>E-mail</dt><dd>{{ igreja.email }}</dd>{% endif %}
+    </dl>
+    {% endif %}
     {% else %}
     <h1 class="invalido">QR Code inválido</h1>
     <p>Este código não corresponde a um bem cadastrado no patrimônio da igreja.</p>
