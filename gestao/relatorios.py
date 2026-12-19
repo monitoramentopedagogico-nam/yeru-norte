@@ -73,14 +73,14 @@ def gerar_pdf_financeiro(referencia, lancamentos, fechamento=None, aprovacao=Non
     logo = finders.find('gestao/logo-recibo.jpg')
     largura, altura = ImageReader(logo).getSize()
     escala = 58 / max(largura, altura)
-    identificacao = [
-        Paragraph('Igreja Yerushalaim', subtitulo),
-        Paragraph('Demonstração do Resultado (DRE)', titulo),
-        Paragraph('Mês de referência: ' + date_format(referencia, r'F \d\e Y').capitalize(), subtitulo),
-        Paragraph('Situação: ' + (fechamento.get_situacao_display() if fechamento else 'Aberto'), subtitulo),
-    ]
-    identificacao.append(Spacer(1, 3))
+    identificacao = [Paragraph('Igreja Yerushalaim', subtitulo)]
     identificacao.extend(Paragraph(linha, dados_igreja_style) for linha in dados_cadastrais_igreja())
+    identificacao.extend([
+        Spacer(1, 7),
+        Paragraph('Demonstra\u00e7\u00e3o do Resultado (DRE)', titulo),
+        Paragraph('M\u00eas de refer\u00eancia: ' + date_format(referencia, r'F \d\e Y').capitalize(), subtitulo),
+        Paragraph('Situa\u00e7\u00e3o: ' + (fechamento.get_situacao_display() if fechamento else 'Aberto'), subtitulo),
+    ])
     if aprovacao:
         nome = aprovacao.usuario.get_full_name() or aprovacao.usuario.get_username() if aprovacao.usuario else 'Conta removida'
         data = timezone.localtime(aprovacao.data).strftime('%d/%m/%Y')
@@ -187,12 +187,12 @@ def gerar_pdf_despesas_comprovantes(referencia, lancamentos):
     escala_logo = 58 / max(largura_logo, altura_logo)
 
     def cabecalho(documento):
-        identificacao = [
-            Paragraph('Igreja Yerushalaim', legenda),
-            Paragraph(f'Despesas e comprovantes · {escape(mes)}', titulo),
-        ]
-        identificacao.append(Spacer(1, 3))
+        identificacao = [Paragraph('Igreja Yerushalaim', legenda)]
         identificacao.extend(Paragraph(linha, dados_igreja_style) for linha in dados_cadastrais_igreja())
+        identificacao.extend([
+            Spacer(1, 7),
+            Paragraph(f'Despesas e comprovantes \u00b7 {escape(mes)}', titulo),
+        ])
         return Table([[
             Image(logo, width=largura_logo * escala_logo, height=altura_logo * escala_logo),
             identificacao,
