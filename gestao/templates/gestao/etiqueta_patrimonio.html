@@ -15,7 +15,9 @@
     h1 { margin: 0 0 1.5mm; font-size: 11pt; overflow-wrap: anywhere; }
     .codigo { color: #453e35; font-size: 8pt; font-weight: 700; }
     .instrucao { margin: 2mm 0 0; color: #655b4f; font-size: 6.5pt; }
-    .qr { display: block; width: 24mm; height: 24mm; flex: 0 0 24mm; }
+    .igreja-dados { margin: -1mm 0 1.5mm; color: #655b4f; font-size: 4.8pt; line-height: 1.15; overflow-wrap: anywhere; }
+    .igreja-dados span { display: block; }
+    .qr { display: block; width: 22mm; height: 22mm; flex: 0 0 22mm; }
     @media print {
       @page { size: 80mm 55mm; margin: 5mm; }
       body { padding: 0; background: #fff; }
@@ -32,6 +34,12 @@
   <main class="etiqueta">
     <section class="dados">
       <div class="igreja">IGREJA YERUSHALAIM · PATRIMÔNIO</div>
+      {% if igreja %}<div class="igreja-dados">
+        {% if igreja.endereco or igreja.numero %}<span>{{ igreja.endereco }}{% if igreja.numero %}, {{ igreja.numero }}{% endif %}</span>{% endif %}
+        {% if igreja.cep or igreja.cidade %}<span>{{ igreja.cep }}{% if igreja.cep and igreja.cidade %} ? {% endif %}{{ igreja.cidade }}</span>{% endif %}
+        {% if igreja.cnpj %}<span>CNPJ: {{ igreja.cnpj }}</span>{% endif %}
+        {% if igreja.email %}<span>{{ igreja.email }}</span>{% endif %}
+      </div>{% endif %}
       <h1>{{ item.nome }}</h1>
       <div class="codigo">Código: {{ item.codigo|default:item.pk }}</div>
       <p class="instrucao">Escaneie o QR Code para validar este bem.</p>

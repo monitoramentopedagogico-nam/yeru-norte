@@ -464,6 +464,7 @@ def etiqueta_patrimonio(request, pk):
     qr_code.save(saida)
     response = render(request, 'gestao/etiqueta_patrimonio.html', {
         'item': item, 'qr': base64.b64encode(saida.getvalue()).decode('ascii'), 'url_validacao': url,
+        'igreja': ConfiguracaoIgreja.objects.order_by('pk').first(),
     })
     response['Cache-Control'] = 'private, no-store'
     return response
