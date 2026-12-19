@@ -42,7 +42,7 @@ Em **Administração → Exportações registradas**, superusuários podem consu
 
 ## Patrimônio da igreja
 
-Em **Patrimônio**, cadastre os bens da igreja com código patrimonial, foto capturada pela câmera ou enviada como arquivo, categoria, quantidade, data e valor de aquisição, localização, responsável, situação e observações. As fotos aceitam JPG, PNG ou WebP de até 5 MB. A Tesouraria, a Diretoria e a Administração podem cadastrar, pesquisar, editar e excluir os registros.
+Em **Patrimônio**, cadastre os bens da igreja com código patrimonial gerado automaticamente, foto capturada pela câmera ou enviada como arquivo, categoria, quantidade, data e valor de aquisição, localização, responsável, situação e observações. As fotos aceitam JPG, PNG ou WebP de até 5 MB. A Tesouraria, a Diretoria e a Administração podem cadastrar, pesquisar, editar e excluir os registros.
 
 Ao salvar um bem, o sistema abre uma etiqueta imprimível com QR Code assinado. A leitura valida o cadastro e mostra somente o código, o nome, a categoria e a situação atual. Configure `PUBLIC_BASE_URL` com o domínio público para que os QR Codes impressos abram corretamente em celulares.
 

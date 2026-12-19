@@ -3,7 +3,7 @@ from django.core.exceptions import ValidationError
 from django.db import transaction
 from django.shortcuts import redirect
 from .fechamento import conferir_mes_aberto, dados_lancamento, registrar_lancamento
-from .forms import FornecedorForm, LancamentoForm, LiderancaForm, MembroForm
+from .forms import FornecedorForm, LancamentoForm, LiderancaForm, MembroForm, PatrimonioForm
 from .models import CategoriaFinanceira, ExportacaoRegistrada, Fornecedor, Lancamento, Lideranca, Membro, Patrimonio
 
 admin.site.site_header = 'Igreja Yerushalaim'
@@ -22,6 +22,7 @@ class LiderancaAdmin(admin.ModelAdmin):
 
 @admin.register(Patrimonio)
 class PatrimonioAdmin(admin.ModelAdmin):
+    form = PatrimonioForm
     list_display = ('codigo', 'nome', 'categoria', 'quantidade', 'localizacao', 'situacao')
     list_filter = ('situacao', 'categoria')
     search_fields = ('codigo', 'nome', 'categoria', 'localizacao', 'responsavel')

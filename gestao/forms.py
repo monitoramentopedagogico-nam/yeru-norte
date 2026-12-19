@@ -133,7 +133,7 @@ class PatrimonioForm(ImageUploadMixin, forms.ModelForm):
     class Meta:
         model = Patrimonio
         fields = [
-            'codigo', 'nome', 'foto', 'categoria', 'descricao', 'quantidade', 'data_aquisicao',
+            'nome', 'foto', 'categoria', 'descricao', 'quantidade', 'data_aquisicao',
             'valor_aquisicao', 'localizacao', 'responsavel', 'situacao', 'observacoes',
         ]
         widgets = {

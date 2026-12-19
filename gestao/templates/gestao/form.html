@@ -15,6 +15,14 @@
 
     {% for hidden in form.hidden_fields %}{{ hidden }}{% endfor %}
 
+    {% if kind == 'patrimonio' %}
+    <div class="form-field">
+      <label for="codigo-patrimonial">Código patrimonial</label>
+      <input id="codigo-patrimonial" type="text" value="{{ record.codigo|default:'Gerado automaticamente ao salvar' }}" readonly>
+      <small class="help">O sistema gera um código único ao salvar o bem.</small>
+    </div>
+    {% endif %}
+
     {% for field in form.visible_fields %}
     {% if kind == 'membro' %}
       {% if field.name == 'foto' %}<h2>Dados pessoais</h2>{% endif %}

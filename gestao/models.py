@@ -79,7 +79,7 @@ class Patrimonio(models.Model):
         MANUTENCAO = 'Em manutenção', 'Em manutenção'
         BAIXADO = 'Baixado', 'Baixado'
 
-    codigo = models.CharField('código patrimonial', max_length=50, blank=True)
+    codigo = models.CharField('código patrimonial', max_length=50, blank=True, null=True, unique=True, default=None)
     nome = models.CharField('nome do bem', max_length=180)
     foto = models.ImageField('foto do bem', upload_to='patrimonio/', blank=True)
     categoria = models.CharField('categoria', max_length=80, blank=True)
@@ -101,6 +101,23 @@ class Patrimonio(models.Model):
         ordering = ['nome', 'pk']
         verbose_name = 'bem patrimonial'
         verbose_name_plural = 'patrimônio da igreja'
+
+    def save(self, *args, **kwargs):
+        novo = self._state.adding
+        if novo:
+            self.codigo = None
+            super().save(*args, **kwargs)
+        if not self.codigo:
+            base = f'PAT-{self.pk:06d}'
+            codigo = base
+            sufixo = 1
+            while type(self).objects.filter(codigo=codigo).exclude(pk=self.pk).exists():
+                codigo = f'{base}-{sufixo}'
+                sufixo += 1
+            self.codigo = codigo
+            super().save(update_fields=['codigo'])
+        elif not novo:
+            super().save(*args, **kwargs)
 
     def __str__(self):
         return f'{self.codigo} · {self.nome}' if self.codigo else self.nome
