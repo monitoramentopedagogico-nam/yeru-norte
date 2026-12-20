@@ -51,7 +51,7 @@
           <span>Financeiro</span>
         </a>
         {% endif %}
-        {% if acesso.membros or acesso.lideranca or acesso.relatorio_financeiro %}
+        {% if acesso.membros or acesso.lideranca or acesso.relatorio_financeiro or acesso.patrimonio %}
         <a href="{% url 'reports' %}" class="{% if page == 'reports' %}is-active{% endif %}"{% if page == 'reports' %} aria-current="page"{% endif %}>
           <svg class="icon" aria-hidden="true"><use href="#i-chart"></use></svg>
           <span>Relatórios</span>

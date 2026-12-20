@@ -335,7 +335,8 @@ def finance(request):
         request.GET = request.GET.copy()
         request.GET['mes'] = f'{today.year}-{today.month:02d}'
     records, context = financial_data(request)
-    page_obj = Paginator(records, 20).get_page(request.GET.get('page'))
+    itens_por_pagina = max(records.count(), 1) if context['mes'] else 20
+    page_obj = Paginator(records, itens_por_pagina).get_page(request.GET.get('page'))
     previous_year, previous_month = (today.year, today.month - 1) if today.month > 1 else (today.year - 1, 12)
     context.update({
         'mes_atual': f'{today.year}-{today.month:02d}',

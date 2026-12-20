@@ -155,6 +155,7 @@ if not DEBUG:
     SECURE_HSTS_SECONDS = int(os.environ.get('DJANGO_HSTS_SECONDS', '0'))
     if os.environ.get('DJANGO_BEHIND_HTTPS_PROXY') == '1':
         SECURE_PROXY_SSL_HEADER = ('HTTP_X_FORWARDED_PROTO', 'https')
+        SECURE_SSL_REDIRECT = True
     LOGGING = {
         'version': 1,
         'disable_existing_loggers': False,
