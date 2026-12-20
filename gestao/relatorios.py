@@ -22,8 +22,8 @@ def moeda(valor):
     return 'R$ ' + number_format(valor, decimal_pos=2, force_grouping=True)
 
 
-def dados_cadastrais_igreja():
-    igreja = ConfiguracaoIgreja.objects.order_by('pk').first()
+def dados_cadastrais_igreja(igreja=None):
+    igreja = igreja or ConfiguracaoIgreja.objects.order_by('pk').first()
     if not igreja:
         return []
     endereco = ' '.join(parte for parte in (igreja.endereco, igreja.numero) if parte)
@@ -56,10 +56,12 @@ def apurar_resultado(lancamentos):
 
 
 def gerar_pdf_financeiro(referencia, lancamentos, fechamento=None, aprovacao=None):
+    igreja = ConfiguracaoIgreja.objects.order_by('pk').first()
+    nome_igreja = igreja.nome if igreja else 'Igreja Yerushalaim'
     arquivo = BytesIO()
     documento = SimpleDocTemplate(
         arquivo, pagesize=A4, leftMargin=36, rightMargin=36, topMargin=32, bottomMargin=42,
-        title=f'DRE | {referencia:%m/%Y}', author='Igreja Yerushalaim',
+        title=f'DRE | {referencia:%m/%Y}', author=nome_igreja,
     )
     marrom = colors.HexColor('#604925')
     bege = colors.HexColor('#F3EBDD')
@@ -76,8 +78,8 @@ def gerar_pdf_financeiro(referencia, lancamentos, fechamento=None, aprovacao=Non
     logo = finders.find('gestao/logo-recibo.jpg')
     largura, altura = ImageReader(logo).getSize()
     escala = 42 / max(largura, altura)
-    identificacao = [Paragraph('Igreja Yerushalaim', subtitulo)]
-    identificacao.extend(Paragraph(linha, dados_igreja_style) for linha in dados_cadastrais_igreja())
+    identificacao = [Paragraph(escape(nome_igreja), subtitulo)]
+    identificacao.extend(Paragraph(linha, dados_igreja_style) for linha in dados_cadastrais_igreja(igreja))
     cabecalho_igreja = Table([[
         Image(logo, width=largura * escala, height=altura * escala), identificacao,
     ]], colWidths=[76, documento.width - 76], style=[('VALIGN', (0, 0), (-1, -1), 'MIDDLE')])
@@ -174,6 +176,8 @@ def gerar_pdf_financeiro(referencia, lancamentos, fechamento=None, aprovacao=Non
 
 def gerar_pdf_despesas_comprovantes(referencia, lancamentos):
     """Gera um dossiê mensal com uma página de dados e o comprovante de cada despesa."""
+    igreja = ConfiguracaoIgreja.objects.order_by('pk').first()
+    nome_igreja = igreja.nome if igreja else 'Igreja Yerushalaim'
     saida = BytesIO()
     escritor = PdfWriter()
     marrom = colors.HexColor('#604925')
@@ -190,8 +194,8 @@ def gerar_pdf_despesas_comprovantes(referencia, lancamentos):
     escala_logo = 42 / max(largura_logo, altura_logo)
 
     def cabecalho(documento):
-        identificacao = [Paragraph('Igreja Yerushalaim', legenda)]
-        identificacao.extend(Paragraph(linha, dados_igreja_style) for linha in dados_cadastrais_igreja())
+        identificacao = [Paragraph(escape(nome_igreja), legenda)]
+        identificacao.extend(Paragraph(linha, dados_igreja_style) for linha in dados_cadastrais_igreja(igreja))
         return Table([[
             Image(logo, width=largura_logo * escala_logo, height=altura_logo * escala_logo),
             identificacao,
@@ -215,7 +219,7 @@ def gerar_pdf_despesas_comprovantes(referencia, lancamentos):
         pagina = BytesIO()
         documento = SimpleDocTemplate(
             pagina, pagesize=A4, leftMargin=42, rightMargin=42, topMargin=42, bottomMargin=42,
-            title=f'Despesas e comprovantes | {mes}', author='Igreja Yerushalaim',
+            title=f'Despesas e comprovantes | {mes}', author=nome_igreja,
         )
         dados = [
             [Paragraph(f'Despesa nº {lancamento.pk}', legenda)],

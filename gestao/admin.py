@@ -23,8 +23,8 @@ class LiderancaAdmin(admin.ModelAdmin):
 @admin.register(ConfiguracaoIgreja)
 class ConfiguracaoIgrejaAdmin(admin.ModelAdmin):
     form = ConfiguracaoIgrejaForm
-    fields = ('endereco', 'numero', 'cidade', 'cep', 'cnpj', 'email')
-    list_display = ('endereco', 'cnpj', 'email')
+    fields = ('nome', 'endereco', 'numero', 'cidade', 'cep', 'cnpj', 'email')
+    list_display = ('nome', 'endereco', 'cnpj', 'email')
 
     def changelist_view(self, request, extra_context=None):
         configuracao = self.model.objects.order_by('pk').first()

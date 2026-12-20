@@ -33,7 +33,7 @@
   </nav>
   <main class="etiqueta">
     <section class="dados">
-      <div class="igreja">IGREJA YERUSHALAIM · PATRIMÔNIO</div>
+      <div class="igreja">{{ igreja.nome|default:'Igreja Yerushalaim'|upper }} · PATRIMÔNIO</div>
       {% if igreja %}<div class="igreja-dados">
         {% if igreja.endereco or igreja.numero %}<span>{{ igreja.endereco }}{% if igreja.numero %}, {{ igreja.numero }}{% endif %}</span>{% endif %}
         {% if igreja.cep or igreja.cidade %}<span>{{ igreja.cep }}{% if igreja.cep and igreja.cidade %} ? {% endif %}{{ igreja.cidade }}</span>{% endif %}

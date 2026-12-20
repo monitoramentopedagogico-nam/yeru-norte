@@ -134,7 +134,7 @@ class ConfiguracaoIgrejaForm(forms.ModelForm):
 
     class Meta:
         model = ConfiguracaoIgreja
-        fields = ['endereco', 'numero', 'cidade', 'cep', 'cnpj', 'email']
+        fields = ['nome', 'endereco', 'numero', 'cidade', 'cep', 'cnpj', 'email']
         widgets = {'cep': forms.TextInput(attrs={'inputmode': 'numeric', 'maxlength': '9', 'placeholder': '00000-000'})}
 
     def clean_cep(self):

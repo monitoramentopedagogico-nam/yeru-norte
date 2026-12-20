@@ -48,7 +48,7 @@
         <div class="recibo-identificacao">
           <img class="recibo-logo" src="{% static 'gestao/logo-recibo.jpg' %}" alt="Logo da Igreja Yerushalaim" width="480" height="480">
           <div class="recibo-dados-igreja">
-            <strong>Igreja Yerushalaim</strong>
+            <strong>{{ igreja.nome|default:'Igreja Yerushalaim' }}</strong>
             {% if igreja.endereco or igreja.numero %}<div><b>Endereço:</b> {{ igreja.endereco }}{% if igreja.numero %}, {{ igreja.numero }}{% endif %}</div>{% endif %}
             {% if igreja.cep or igreja.cidade %}<div><b>CEP / Cidade:</b> {{ igreja.cep }}{% if igreja.cep and igreja.cidade %} · {% endif %}{{ igreja.cidade }}</div>{% endif %}
             {% if igreja.cnpj %}<div><b>CNPJ:</b> {{ igreja.cnpj }}</div>{% endif %}
@@ -60,7 +60,7 @@
           <p><strong>Valor de R$ {{ lancamento.valor|floatformat:'2g' }}</strong></p>
         </div>
       </header>
-      <p>Recebi da <strong>Igreja Yerushalaim</strong> a importância de
+      <p>Recebi de <strong>{{ igreja.nome|default:'Igreja Yerushalaim' }}</strong> a importância de
         <strong>R$ {{ lancamento.valor|floatformat:'2g' }}</strong>,
         referente a <strong>{{ lancamento.descricao }}</strong>.</p>
       <p>Firmo este recibo para confirmar o recebimento do valor indicado.</p>

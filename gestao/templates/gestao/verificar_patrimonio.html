@@ -19,7 +19,7 @@
 </head>
 <body>
   <main>
-    <div class="igreja">IGREJA YERUSHALAIM</div>
+    <div class="igreja">{{ igreja.nome|default:'Igreja Yerushalaim'|upper }}</div>
     {% if item %}
     <h1>Patrimônio validado</h1>
     <span class="status">{{ item.get_situacao_display }}</span>

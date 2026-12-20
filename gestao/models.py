@@ -235,6 +235,7 @@ class ConfiguracaoCarteirinha(models.Model):
 
 
 class ConfiguracaoIgreja(models.Model):
+    nome = models.CharField('nome da igreja', max_length=180, default='Igreja Yerushalaim')
     endereco = models.CharField('endereço', max_length=250, blank=True)
     numero = models.CharField('número', max_length=20, blank=True)
     cidade = models.CharField('cidade', max_length=100, blank=True)
@@ -247,7 +248,7 @@ class ConfiguracaoIgreja(models.Model):
         verbose_name_plural = 'dados da igreja'
 
     def __str__(self):
-        return self.cnpj or self.email or 'Dados da Igreja Yerushalaim'
+        return self.nome
 
 
 class Lideranca(models.Model):
