@@ -330,13 +330,17 @@ def recibo_despesa(request, pk):
 
 @acesso_requerido('financeiro')
 def finance(request):
+    today = timezone.localdate()
+    if not request.GET.get('mes') and request.GET.get('periodo') != 'todos':
+        request.GET = request.GET.copy()
+        request.GET['mes'] = f'{today.year}-{today.month:02d}'
     records, context = financial_data(request)
     page_obj = Paginator(records, 20).get_page(request.GET.get('page'))
-    today = timezone.localdate()
     previous_year, previous_month = (today.year, today.month - 1) if today.month > 1 else (today.year - 1, 12)
     context.update({
         'mes_atual': f'{today.year}-{today.month:02d}',
         'mes_anterior': f'{previous_year}-{previous_month:02d}',
+        'periodo_todos': request.GET.get('periodo') == 'todos' and not context['mes'],
     })
     return render(request, 'gestao/finance.html', {**context, 'records': page_obj, 'page_obj': page_obj, 'page': 'finance', 'title': 'Financeiro'})
 

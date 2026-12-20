@@ -60,6 +60,7 @@
   </div>
 
   <form class="filters" method="get">
+    {% if periodo_todos %}<input type="hidden" name="periodo" value="todos">{% endif %}
     <div class="search-field">
       <svg class="icon" aria-hidden="true"><use href="#i-search"></use></svg>
       <input class="search" name="q" value="{{ q }}" placeholder="Descrição ou categoria" aria-label="Buscar lançamento">
@@ -81,7 +82,7 @@
       <span>Períodos rápidos:</span>
       <a class="chip{% if mes == mes_atual %} is-active{% endif %}" href="{% querystring mes=mes_atual page=None %}">Este mês</a>
       <a class="chip{% if mes == mes_anterior %} is-active{% endif %}" href="{% querystring mes=mes_anterior page=None %}">Mês anterior</a>
-      <a class="chip{% if not mes %} is-active{% endif %}" href="{% url 'finance' %}{% querystring mes=None page=None %}">Todo o período</a>
+      <a class="chip{% if periodo_todos %} is-active{% endif %}" href="{% url 'finance' %}?periodo=todos">Todo o período</a>
     </div>
   </form>
 
