@@ -323,6 +323,7 @@ def recibo_despesa(request, pk):
         'lancamento': lancamento,
         'form': form,
         'recibo': recibo,
+        'igreja': ConfiguracaoIgreja.objects.order_by('pk').first(),
     })
     response['Cache-Control'] = 'private, no-store'
     return response
